@@ -1,0 +1,64 @@
+#include <vector>
+#include <array>
+#include <chrono>
+
+#include "block.h"
+
+#ifndef GAME_H_INCLUDED
+#define GAME_H_INCLUDED
+
+#define GRID_ROWS 20
+#define GRID_COLUMNS 10
+
+enum Level {
+    easy,
+    medium,
+    hard,
+    harder
+};
+
+enum TranslateDirection {
+    up,
+    down,
+    left,
+    right
+};
+
+using GridType = std::array<std::array<BlockColor, GRID_ROWS>, GRID_COLUMNS>;
+
+using Clock = std::chrono::high_resolution_clock;
+
+class Game {
+public:
+    Level level;
+private:
+    Block current_block;
+    Block next_block;
+    unsigned int score;
+    GridType grid;
+    Clock::time_point tick_start;
+    bool game_over;
+    
+public:
+    Game();
+    void StartGame();
+    void Tick();
+    unsigned int GetScore();
+    bool TranslateBlock(enum TranslateDirection);
+    void RotateBlock();
+    void Pause();
+    void Resume();
+    Block GetNextBlock();
+    BlockColor GetColorAt(int x, int y);
+    bool IsGameOver();
+    std::string GetLevelName();
+private:
+    bool PlotIsValid(Plot plot);
+    void PlaceBlock();
+    void ClearRow(int y);
+    void RecomputeGrid(std::vector<int>);
+    void IncreaseLevel();
+    Clock::duration GetCurrentSpeed();
+};
+
+#endif
