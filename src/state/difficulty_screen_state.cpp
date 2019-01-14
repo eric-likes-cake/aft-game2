@@ -11,16 +11,28 @@
 #include "state/game_screen_state.h"
 #include "game.h"
 
-#define EASY_MENU_ITEM      "Easy"
-#define MEDIUM_MENU_ITEM    "Medium"
-#define HARD_MENU_ITEM      "Hard"
+static const int kMenuItemVerticalSpace = 5;
 
 DifficultyScreenState::DifficultyScreenState(Context& context) {
     
-    AddMenuItem(1, "Easy", context);
-    AddMenuItem(2, "Medium", context);
-    AddMenuItem(3, "Hard", context);
-    AddMenuItem(4, "Go back", context);
+    SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
+    
+    SDL_Rect menu_item_rect = {10, kMenuItemVerticalSpace, 0, 0};
+    Label easy_label(1, "Easy", white, menu_item_rect, context.renderer);
+    
+    menu_item_rect.y += easy_label.rect.h + kMenuItemVerticalSpace;
+    Label medium_label(2, "Medium", white, menu_item_rect, context.renderer);
+    
+    menu_item_rect.y += medium_label.rect.h + kMenuItemVerticalSpace;
+    Label hard_label(3, "Hard", white, menu_item_rect, context.renderer);
+    
+    menu_item_rect.y += hard_label.rect.h + kMenuItemVerticalSpace;
+    Label go_back_label(4, "Go back", white, menu_item_rect, context.renderer);
+    
+    menu_items.push_back(easy_label);
+    menu_items.push_back(medium_label);
+    menu_items.push_back(hard_label);
+    menu_items.push_back(go_back_label);
     
     selected_menu = menu_items.begin();
 }

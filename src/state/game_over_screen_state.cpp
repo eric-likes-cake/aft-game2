@@ -8,10 +8,17 @@
 
 GameOverScreenState::GameOverScreenState(Context& context __attribute__((unused))) {
     
+    SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
+    
+    Label game_over_label(1, "Game Over", black, {250, 200, 0, 0}, context.renderer);
+    labels.push_back(game_over_label);
+    
+    selected_menu = menu_items.begin();
 }
 
 void GameOverScreenState::Draw(Context& context __attribute__((unused))) {
     
+    State::Draw(context);
 }
 
 void GameOverScreenState::HandleInput(Context& context) {

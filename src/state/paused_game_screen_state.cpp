@@ -6,10 +6,20 @@
 #include "state/paused_game_screen_state.h"
 #include "state/game_screen_state.h"
 
+static const int kMenuItemVerticalSpace = 5;
+
 PausedGameScreenState::PausedGameScreenState(Context& context) {
     
-    AddMenuItem(1, "Continue", context); 
-    AddMenuItem(2, "Exit", context);
+    SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
+    
+    SDL_Rect menu_item_rect = {10, kMenuItemVerticalSpace, 0, 0};
+    Label continue_label(1, "Continue", white, menu_item_rect, context.renderer);
+    
+    menu_item_rect.y += continue_label.rect.h + kMenuItemVerticalSpace;
+    Label exit_label(2, "Exit", white, menu_item_rect, context.renderer);
+    
+    menu_items.push_back(continue_label);
+    menu_items.push_back(exit_label);
     
     selected_menu = menu_items.begin();
 }
@@ -17,19 +27,6 @@ PausedGameScreenState::PausedGameScreenState(Context& context) {
 void PausedGameScreenState::Draw(Context& context) {
     
     State::Draw(context);
-    
-//     mvprintw(0, 0, "PausedGameScreenState");
-//     
-//     for (int x = 0; x < GRID_COLUMNS; x++) {
-//         for (int y = 0; y < GRID_ROWS; y++) {
-//             
-//             int curses_row = GRID_ROWS - y;
-//             
-//             mvprintw(curses_row, x, " ");
-//         }
-//     }
-//     
-//     refresh();
 }
 
 void PausedGameScreenState::HandleInput(Context& context) {

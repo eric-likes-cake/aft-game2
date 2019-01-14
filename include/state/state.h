@@ -1,5 +1,6 @@
 #include <vector>
 #include <string>
+#include <memory>
 
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_ttf.h>
@@ -21,6 +22,9 @@ struct Label {
     SDL_Surface *surface;
     SDL_Texture *texture;
     SDL_Rect rect;
+    SDL_Renderer *renderer;
+    Label(int _id, std::string _text, SDL_Color _font_color, SDL_Rect _rect, SDL_Renderer *_renderer);
+    void Free();
 };
 
 using Labels = std::vector<Label>;
@@ -32,9 +36,6 @@ protected:
     Labels labels;
     void MenuUp();
     void MenuDown();
-    void AddMenuItem(int id, std::string text, Context& context);
-    Label AddLabel(int id, std::string text, Context& context, int x, int y);
-    void RemoveLabel(int id);
 public:
     virtual ~State();
     virtual void Draw(Context& context);

@@ -7,24 +7,44 @@
 #include "state/context.h"
 #include "state/state.h"
 
-State::~State() {
+Label::Label(int _id, std::string _text, SDL_Color _font_color, SDL_Rect _rect, SDL_Renderer *_renderer) :
+    id(_id),
+    text(_text),
+    font_color(_font_color),
+    rect(_rect),
+    renderer(_renderer)
+{
+    TTF_Init();
+    font = TTF_OpenFont("NotoSans-Bold.ttf", 24);
+    surface = TTF_RenderText_Blended(font, text.c_str(), font_color);
+    texture = SDL_CreateTextureFromSurface(renderer, surface);
+    rect = rect;
+    TTF_SizeText(font, text.c_str(), &(rect.w), &(rect.h));
+}
 
+void Label::Free() {
+    TTF_CloseFont(font);
+    font = 0;
+    SDL_FreeSurface(surface);
+    surface = 0;
+    SDL_DestroyTexture(texture);
+    texture = 0;
+}
+
+State::~State() {
+    
     for (auto& it: menu_items) {
-        free(it.font);
-        free(it.surface);
-        free(it.texture);
+        it.Free();
     }
     
     for (auto& it: labels) {
-        free(it.font);
-        free(it.surface);
-        free(it.texture);
+        it.Free();
     }
 }
 
+static const int kMenuItemBackgroundBorder = 5;
+
 void State::Draw(Context& context) {
-    
-    int menu_bottom = 5;
     
     SDL_Rect menu_item_background = {0, 0, 0, 0};
     
@@ -33,7 +53,7 @@ void State::Draw(Context& context) {
         menu_item_background.w = std::max(menu_item_background.w, it.rect.w);
     }
     
-    menu_item_background.w += 10;
+    menu_item_background.w += kMenuItemBackgroundBorder * 2;
     
     for (auto& it: menu_items) {
         
@@ -52,15 +72,12 @@ void State::Draw(Context& context) {
             }
         }
         
-        it.rect.x = 10;
-        it.rect.y = menu_bottom;
-        menu_item_background.x = 5;
-        menu_item_background.y = menu_bottom;
+        menu_item_background.x = it.rect.x - kMenuItemBackgroundBorder;
+        menu_item_background.y = it.rect.y;
         
         SDL_RenderFillRect(context.renderer, &menu_item_background);
         
         SDL_RenderCopy(context.renderer, it.texture, NULL, &(it.rect));
-        menu_bottom += it.rect.h + 5;
     }
     
     for (auto& it: labels) {
@@ -90,55 +107,5 @@ void State::MenuDown() {
     
     else {
         selected_menu = std::next(selected_menu);
-    }
-}
-
-void State::AddMenuItem(int id, std::string text, Context& context) {
-    
-    Label item;
-    TTF_Init();
-    item.id = id;
-    item.font = TTF_OpenFont("NotoSans-Bold.ttf", 24);
-    item.font_color = {255, 255, 255, SDL_ALPHA_OPAQUE};
-    item.surface = TTF_RenderText_Blended(item.font, text.c_str(), item.font_color);
-    item.texture = SDL_CreateTextureFromSurface(context.renderer, item.surface);
-    item.rect.x = 0;
-    item.rect.y = 0;
-    TTF_SizeText(item.font, text.c_str(), &(item.rect.w), &(item.rect.h));
-    
-    menu_items.push_back(item);
-}
-
-Label State::AddLabel(int id, std::string text, Context& context, int x, int y) {
-    
-    Label item;
-    TTF_Init();
-    item.id = id;
-    item.font = TTF_OpenFont("NotoSans-Bold.ttf", 22);
-    item.font_color = {0, 0, 0, SDL_ALPHA_OPAQUE};
-    item.surface = TTF_RenderText_Blended(item.font, text.c_str(), item.font_color);
-    item.texture = SDL_CreateTextureFromSurface(context.renderer, item.surface);
-    item.rect.x = x;
-    item.rect.y = y;
-    TTF_SizeText(item.font, text.c_str(), &(item.rect.w), &(item.rect.h));
-    
-    labels.push_back(item);
-    
-    return item;
-}
-
-void State::RemoveLabel(int id) {
-    
-    std::vector<Label>::iterator it = labels.begin();
-    while (it != labels.end()) {
-        if (it->id == id) {
-            free(it->font);
-            free(it->surface);
-            free(it->texture);
-            labels.erase(it);
-        }
-        else {
-            it++;
-        }
     }
 }
