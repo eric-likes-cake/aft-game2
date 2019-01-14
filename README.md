@@ -1,0 +1,5 @@
+# tetris-clone2
+my 2nd attempt at tetris. first one was in rust, but i gave up on it. this new one was planned better.
+## dependencies
+- libsdl2-dev
+- libsdl2-ttf-dev
