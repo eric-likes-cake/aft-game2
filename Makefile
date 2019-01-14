@@ -1,7 +1,7 @@
 CPP         := g++
 CPPFLAGS    := -Wall -Wextra -g -fmax-errors=3 $(shell sdl2-config --cflags)
 INCLUDES    := -I./include
-LIBRARYS    := -lncursesw $(shell sdl2-config --libs)
+LIBRARYS    := -lncursesw $(shell sdl2-config --libs) -lSDL2_ttf
 OBJECTS     := obj/start_screen_state.o \
                obj/difficulty_screen_state.o \
                obj/game_screen_state.o \
@@ -13,7 +13,7 @@ OBJECTS     := obj/start_screen_state.o \
                obj/block.o \
                obj/record.o \
                obj/main.o
-PROGRAM     := game
+PROGRAM     := tetris-clone2
 
 vpath %.cpp src src/state
 

@@ -1,6 +1,9 @@
-#include <curses.h>
 #include <vector>
-#include <string>
+#include <iostream>
+#include <algorithm>
+#include <stdio.h>
+
+#include <SDL2/SDL.h>
 
 #include "state/context.h"
 #include "state/state.h"
@@ -8,102 +11,62 @@
 #include "state/difficulty_screen_state.h"
 #include "record.h"
 
-#define START_MENU  "Start a game"
-#define QUIT_MENU   "Quit"
-#define CLEAR_MENU  "Clear top scores"
-
-extern DifficultyScreenState difficulty_screen;
-
-StartScreenState::StartScreenState() {
+StartScreenState::StartScreenState(Context& context) {
     
-    menu_items = {
-        START_MENU,
-        QUIT_MENU,
-        CLEAR_MENU
-    };
+    AddMenuItem(1, "Start a game", context);
+    AddMenuItem(2, "Quit", context);
+    AddMenuItem(3, "Clear top scores", context);
     
     selected_menu = menu_items.begin();
 }
 
-void StartScreenState::Draw(Context& context __attribute__((unused))) {
+void StartScreenState::Draw(Context& context) {
     
-    mvprintw(0, 0, "Amazing Falling Tetromino Game");
-    
-    int row_number = 2;
-    
-    for (auto it: menu_items) {
-        
-        if (*selected_menu == it) {
-            attron(A_STANDOUT);
-        }
-        
-        mvprintw(row_number++, 1, it.c_str());
-        
-        attroff(A_STANDOUT);
-    }
-    
-    if (context.top_scores.empty()) {
-        return;
-    }
-    
-    std::vector<Record>::iterator it;
-    int i = 1;
-    
-    mvprintw(2, 20, "Top scores:");
-    mvprintw(3, 20, "   %*s Score", -context.score_name_width, "Name");
-    
-    row_number = 4;
-    
-    for (it = context.top_scores.begin(); it != context.top_scores.end(); it++, i++, row_number++) {
-        mvprintw(row_number, 20, "%d. %*s %5d\n", i, -context.score_name_width, it->GetName().c_str(), it->GetScore());
-    }
+    State::Draw(context);
+    //     std::vector<Record>::iterator it;
+    //     
+    //     for (it = context.top_scores.begin(); it != context.top_scores.end(); it++) {
+    //     }
 }
 
 void StartScreenState::HandleInput(Context& context) {
     
-    int ch, arrow = 0;
-    
-    if ((ch = getch()) == ERR) {
-        return;
-    }
-    
-    if (ch == '\033') {
-        ch = getch();
-        arrow = getch();
-    }
-    
-    switch (arrow) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
         
-        case 'A':
-            MenuUp();
-            break;
-        case 'B':
-            MenuDown();
-            break;
-        case 'C':
-            break;
-        case 'D':
-            break;
-    }
-    
-    if (ch == 10) {
-        if (*selected_menu == START_MENU) {
-            context.state = &difficulty_screen;
-            clear();
-            return;
-        }
-        
-        if (*selected_menu == QUIT_MENU) {
+        if (event.type == SDL_QUIT) {
             context.quit = true;
-            endwin();
-            return;
         }
         
-        if (*selected_menu == CLEAR_MENU) {
-            Record::DeleteScoresFile();
-            context.top_scores.clear();
-            clear();
-            return;
+        if (event.type == SDL_KEYDOWN) {
+            switch (event.key.keysym.sym) {
+                case SDLK_UP:
+                    MenuUp();
+                    break;
+                case SDLK_DOWN:
+                    MenuDown();
+                    break;
+                case SDLK_RETURN:
+                case SDLK_RETURN2:
+                case SDLK_KP_ENTER:
+                    if (selected_menu->id == 1) {
+                        delete this;
+                        context.state = new DifficultyScreenState(context);
+                        return;
+                    }
+                    if (selected_menu->id == 2) {
+                        context.quit = true;
+                        return;
+                    }
+                    if (selected_menu->id == 3) {
+                        Record::DeleteScoresFile();
+                        context.top_scores.clear();
+                        return;
+                    }
+                    break;
+                default:
+                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
+            }
         }
     }
 }

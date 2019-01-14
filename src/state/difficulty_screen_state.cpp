@@ -1,8 +1,13 @@
-#include <curses.h>
+#include <vector>
+#include <iostream>
+#include <algorithm>
+
+#include <SDL2/SDL.h>
 
 #include "state/context.h"
 #include "state/state.h"
 #include "state/difficulty_screen_state.h"
+#include "state/start_screen_state.h"
 #include "state/game_screen_state.h"
 #include "game.h"
 
@@ -10,82 +15,62 @@
 #define MEDIUM_MENU_ITEM    "Medium"
 #define HARD_MENU_ITEM      "Hard"
 
-extern GameScreenState game_screen;
-
-DifficultyScreenState::DifficultyScreenState() {
+DifficultyScreenState::DifficultyScreenState(Context& context) {
     
-    menu_items = {
-        EASY_MENU_ITEM,
-        MEDIUM_MENU_ITEM,
-        HARD_MENU_ITEM
-    };
+    AddMenuItem(1, "Easy", context);
+    AddMenuItem(2, "Medium", context);
+    AddMenuItem(3, "Hard", context);
+    AddMenuItem(4, "Go back", context);
     
     selected_menu = menu_items.begin();
 }
 
-void DifficultyScreenState::Draw(Context& context __attribute__((unused))) {
+void DifficultyScreenState::Draw(Context& context) {
     
-    mvprintw(0, 0, "CursesDifficultyScreen");
-    
-    int row_number = 2;
-    
-    for (auto it: menu_items) {
-        
-        if (*selected_menu == it) {
-            attron(A_STANDOUT);
-        }
-        
-        mvprintw(row_number++, 1, it.c_str());
-        
-        attroff(A_STANDOUT);
-    }
-    
-    refresh();
+    State::Draw(context);
 }
 
 void DifficultyScreenState::HandleInput(Context& context) {
     
-    int ch, arrow = 0;
-    
-    if ((ch = getch()) == ERR) {
-        return;
-    }
-    
-    if (ch == '\033') {
-        ch = getch();
-        arrow = getch();
-    }
-    
-    switch (arrow) {
+    SDL_Event event;
+    while (SDL_PollEvent(&event)) {
         
-        case 'A':
-            MenuUp();
-            break;
-        case 'B':
-            MenuDown();
-            break;
-        case 'C':
-            break;
-        case 'D':
-            break;
-    }
-    
-    if (ch == 10) {
-        
-        if (*selected_menu == EASY_MENU_ITEM) {
-            context.game.level = easy;
+        if (event.type == SDL_QUIT) {
+            context.quit = true;
         }
         
-        else if (*selected_menu == MEDIUM_MENU_ITEM) {
-            context.game.level = medium;
+        if (event.type == SDL_KEYDOWN) {
+            switch (event.key.keysym.sym) {
+                case SDLK_UP:
+                    MenuUp();
+                    break;
+                case SDLK_DOWN:
+                    MenuDown();
+                    break;
+                case SDLK_RETURN:
+                case SDLK_RETURN2:
+                case SDLK_KP_ENTER:
+                    if (selected_menu->id == 1) {
+                        context.game.level = easy;
+                    }
+                    if (selected_menu->id == 2) {
+                        context.game.level = medium;
+                    }
+                    if (selected_menu->id == 3) {
+                        context.game.level = hard;
+                    }
+                    delete this;
+                    if (selected_menu->id == 4) {
+                        context.state = new StartScreenState(context);
+                    }
+                    else {
+                        context.state = new GameScreenState(context);
+                        context.game.StartGame();
+                    }
+                    return;
+                default:
+                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
+            }
         }
-        
-        else if (*selected_menu == HARD_MENU_ITEM) {
-            context.game.level = hard;
-        }
-        
-        context.state = &game_screen;
-        clear();
-        context.game.StartGame();
     }
 }

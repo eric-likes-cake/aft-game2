@@ -6,11 +6,8 @@
 #include <algorithm>
 
 #include "game.h"
+#include "record.h"
 #include "state/context.h"
-#include "state/state.h"
-#include "state/start_screen_state.h"
-
-extern StartScreenState start_screen;
 
 int main() {
     
@@ -18,12 +15,11 @@ int main() {
     std::string longest_name = std::max_element(top_scores.begin(), top_scores.end(), RecordNameCompare)->GetName();
     
     Game game;
-    Context context(game, &start_screen, false, top_scores, longest_name.length());
+    Context context(game, false, top_scores, longest_name.length());
     
     while (!context.IsQuitted()) {
-        context.Draw();
-        context.HandleInput();
-        std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        context.Action();
+        std::this_thread::sleep_for(std::chrono::milliseconds(1000/60));
     }
     
     return 0;

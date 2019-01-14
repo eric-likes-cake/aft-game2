@@ -10,7 +10,7 @@
 
 class StartScreenState : public State {
 public:
-    StartScreenState();
+    StartScreenState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
 };

@@ -6,6 +6,7 @@
 
 class GameOverScreenState : public State {
 public:
+    GameOverScreenState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
 };

@@ -1,46 +1,84 @@
-#include <curses.h>
-#include <locale.h>
+#include <iostream>
+#include <algorithm>
+
+#include <SDL2/SDL.h>
+#include <SDL2/SDL_ttf.h>
 
 #include "state/context.h"
 #include "state/state.h"
-#include "game.h"
+#include "state/start_screen_state.h"
 #include "record.h"
 
-Context::Context(Game& _game, State *_state, bool _quit, std::vector<Record> _top_scores, int _score_name_width) :
+const int Context::kScreenWidth  = 640;
+const int Context::kScreenHeight = 480;
+
+Context::Context(Game& _game, bool _quit, std::vector<Record> _top_scores, int _score_name_width) :
     game(_game),
-    state(_state),
     quit(_quit),
     top_scores(_top_scores),
-    score_name_width(_score_name_width) {
+    score_name_width(_score_name_width)
+{
+    if (SDL_WasInit(SDL_INIT_EVERYTHING) != SDL_INIT_EVERYTHING) {
+        if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
+            std::cerr << "Error starting SDL in Context constructor: " << SDL_GetError() << std::endl;
+            quit = true;
+        }
+        
+        if (TTF_Init() < 0) {
+            std::cerr << "Error starting TTF in Context constructor: " << TTF_GetError() << std::endl;
+            quit = true;
+        }
+    }
     
-    setlocale(LC_ALL, "");
-    initscr();
-    noecho();
-    refresh();
-    nodelay(stdscr, TRUE);
-    curs_set(0);
-    start_color();
-    init_pair(1, COLOR_BLUE, COLOR_BLUE);
+    window = SDL_CreateWindow("Amazing Falling Tetromino Game", 100, 100, kScreenWidth, kScreenHeight, SDL_WINDOW_SHOWN);
+    
+    if (window == nullptr) {
+        std::cerr << "Error creating window in Context constructor: " << SDL_GetError() << std::endl;
+        quit = true;
+    }
+    
+    renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    
+    if (renderer == nullptr) {
+        std::cerr << "Error creating renderer in Context constructor: " << SDL_GetError() << std::endl;
+        quit = true;
+    }
+    
+    if (SDL_SetRenderDrawColor(renderer, 50, 50, 255, 255) != 0) {
+        std::cerr << "Error setting draw color in Context constructor: " << SDL_GetError() << std::endl;
+        quit = true;
+    }
+    
+    //SDL_RenderClear(renderer);
+    if (SDL_RenderFillRect(renderer, NULL) != 0) {
+        std::cerr << "Error filling rect in Context constructor: " << SDL_GetError() << std::endl;
+        quit = true;
+    }
+    
+    SDL_RenderPresent(renderer);
+
+    state = new StartScreenState(*this);
 };
 
 bool Context::IsQuitted() {
     return quit;
 };
 
-void Context::Draw() {
+void Context::Action() {
     
     if (quit) {
         return;
     }
+    
+    if (SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255) != 0) {
+        std::cerr << "Error setting draw color in Context::Action(): " << SDL_GetError() << std::endl;
+        quit = true;
+    }
+    
+    SDL_RenderClear(renderer);
     
     state->Draw(*this);
-}
-
-void Context::HandleInput() {
-    
-    if (quit) {
-        return;
-    }
-    
     state->HandleInput(*this);
+    
+    SDL_RenderPresent(renderer);
 }

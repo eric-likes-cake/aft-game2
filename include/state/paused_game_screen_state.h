@@ -6,6 +6,7 @@
 
 class PausedGameScreenState : public State {
 public:
+    PausedGameScreenState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
 };

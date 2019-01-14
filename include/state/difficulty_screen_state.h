@@ -6,7 +6,7 @@
 
 class DifficultyScreenState : public State {
 public:
-    DifficultyScreenState();
+    DifficultyScreenState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
 };

@@ -1,3 +1,5 @@
+#include <SDL2/SDL.h>
+
 #include "game.h"
 #include "record.h"
 
@@ -12,17 +14,24 @@ class GameScreenState;
 class PausedGameScreenState;
 class GameOverScreenState;
 
-class Context {
+class Context
+{
     Game& game;
     State *state;
     bool quit;
     std::vector<Record> top_scores;
     int score_name_width;
+    SDL_Window *window;
+    SDL_Renderer *renderer;
+    
 public:
-    Context(Game& _game, State *_state, bool _quit, std::vector<Record> _top_scores, int _score_name_width);
+    static const int kScreenWidth;
+    static const int kScreenHeight;
+
+public:
+    Context(Game& _game, bool _quit, std::vector<Record> _top_scores, int _score_name_width);
     bool IsQuitted();
-    void Draw();
-    void HandleInput();
+    void Action();
     friend class State;
     friend class StartScreenState;
     friend class DifficultyScreenState;
