@@ -19,6 +19,4 @@ public:
     static void DeleteScoresFile();
 };
 
-bool RecordNameCompare(Record a, Record b);
-
 #endif

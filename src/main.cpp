@@ -12,10 +12,9 @@
 int main() {
     
     std::vector<Record> top_scores = Record::GetTopScores();
-    std::string longest_name = std::max_element(top_scores.begin(), top_scores.end(), RecordNameCompare)->GetName();
     
     Game game;
-    Context context(game, false, top_scores, longest_name.length());
+    Context context(game, false, top_scores);
     
     while (!context.IsQuitted()) {
         context.Action();

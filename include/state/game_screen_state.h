@@ -1,3 +1,5 @@
+#include <SDL2/SDL.h>
+
 #include "state/context.h"
 #include "state/state.h"
 
@@ -5,6 +7,7 @@
 #define GAME_SCREEN_STATE_DEFINED
 
 class GameScreenState : public State {
+    SDL_Rect game_board_rect;
 public:
     GameScreenState(Context& context);
     void Draw(Context& context);

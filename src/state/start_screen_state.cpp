@@ -18,15 +18,39 @@ StartScreenState::StartScreenState(Context& context) {
     AddMenuItem(3, "Clear top scores", context);
     
     selected_menu = menu_items.begin();
+    
+    if (!context.top_scores.size()) {
+        return;
+    }
+    
+    AddLabel(1, "Top Scores", context, 300, 200);
+    
+    int score_place = 1;
+    int next_y = 230;
+    int widest_w = 0;
+    
+    std::vector<Record>::iterator it;
+    for (it = context.top_scores.begin(); it != context.top_scores.end(); it++) {
+        
+        std::string label_text = std::to_string(score_place) + ". " + it->GetName();
+        Label item = AddLabel(1, label_text, context, 300, next_y);
+        score_place += 1;
+        next_y += 25;
+        widest_w = std::max(widest_w, item.rect.w);
+    }
+    
+    next_y = 230;
+    for (it = context.top_scores.begin(); it != context.top_scores.end(); it++) {
+        
+        std::string label_text = std::to_string(it->GetScore());
+        Label item = AddLabel(1, label_text, context, 300 + widest_w + 50, next_y);
+        next_y += 25;
+    }
 }
 
 void StartScreenState::Draw(Context& context) {
     
     State::Draw(context);
-    //     std::vector<Record>::iterator it;
-    //     
-    //     for (it = context.top_scores.begin(); it != context.top_scores.end(); it++) {
-    //     }
 }
 
 void StartScreenState::HandleInput(Context& context) {
@@ -61,6 +85,7 @@ void StartScreenState::HandleInput(Context& context) {
                     if (selected_menu->id == 3) {
                         Record::DeleteScoresFile();
                         context.top_scores.clear();
+                        RemoveLabel(1);
                         return;
                     }
                     break;

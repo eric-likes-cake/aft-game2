@@ -20,7 +20,6 @@ class Context
     State *state;
     bool quit;
     std::vector<Record> top_scores;
-    int score_name_width;
     SDL_Window *window;
     SDL_Renderer *renderer;
     
@@ -29,7 +28,7 @@ public:
     static const int kScreenHeight;
 
 public:
-    Context(Game& _game, bool _quit, std::vector<Record> _top_scores, int _score_name_width);
+    Context(Game& _game, bool _quit, std::vector<Record> _top_scores);
     bool IsQuitted();
     void Action();
     friend class State;

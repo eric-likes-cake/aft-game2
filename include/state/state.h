@@ -12,7 +12,7 @@
 // forward declaration for state to use context
 class Context;
 
-struct MenuItem {
+struct Label {
     
     int id;
     std::string text;
@@ -23,15 +23,18 @@ struct MenuItem {
     SDL_Rect rect;
 };
 
-using MenuItems = std::vector<MenuItem>;
+using Labels = std::vector<Label>;
 
 class State {
 protected:
-    MenuItems menu_items;
-    MenuItems::iterator selected_menu;
+    Labels menu_items;
+    Labels::iterator selected_menu;
+    Labels labels;
     void MenuUp();
     void MenuDown();
     void AddMenuItem(int id, std::string text, Context& context);
+    Label AddLabel(int id, std::string text, Context& context, int x, int y);
+    void RemoveLabel(int id);
 public:
     virtual ~State();
     virtual void Draw(Context& context);

@@ -12,11 +12,10 @@
 const int Context::kScreenWidth  = 640;
 const int Context::kScreenHeight = 480;
 
-Context::Context(Game& _game, bool _quit, std::vector<Record> _top_scores, int _score_name_width) :
+Context::Context(Game& _game, bool _quit, std::vector<Record> _top_scores) :
     game(_game),
     quit(_quit),
-    top_scores(_top_scores),
-    score_name_width(_score_name_width)
+    top_scores(_top_scores)
 {
     if (SDL_WasInit(SDL_INIT_EVERYTHING) != SDL_INIT_EVERYTHING) {
         if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {

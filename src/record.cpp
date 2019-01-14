@@ -119,7 +119,3 @@ static std::string GetFilePath() {
     
     return std::string(homedir) + "/.game-scores";
 }
-
-bool RecordNameCompare(Record a, Record b) {
-    return a.GetName().length() < b.GetName().length();
-}
