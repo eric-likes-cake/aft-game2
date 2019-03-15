@@ -184,7 +184,7 @@ static SDL_Color GetColor(BlockColor color) {
         case green2:
             return {31, 127, 34, SDL_ALPHA_OPAQUE};
         case green3:
-            return {10, 25, 18, SDL_ALPHA_OPAQUE};
+            return {100, 250, 180, SDL_ALPHA_OPAQUE};
         case blue1:
             return {84, 216, 255, SDL_ALPHA_OPAQUE};
         case blue2:
