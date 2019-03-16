@@ -169,7 +169,7 @@ bool Game::PlotIsValid(Plot plot) {
     
     for (auto& it: plot) {
         
-        if (it.x < 0 || it.y < 0 || it.x >= GRID_COLUMNS || it.y >= GRID_ROWS + 2) {
+        if (it.x < 0 || it.y < 0 || it.x >= GRID_COLUMNS || it.y >= GRID_ROWS) {
             return false;
         }
         

@@ -1,4 +1,4 @@
-#include <SDL2/SDL.h>
+#include "SDL.h"
 
 #include "game.h"
 #include "record.h"
@@ -22,7 +22,7 @@ class Context
     std::vector<Record> top_scores;
     SDL_Window *window;
     SDL_Renderer *renderer;
-    
+
 public:
     static const int kScreenWidth;
     static const int kScreenHeight;

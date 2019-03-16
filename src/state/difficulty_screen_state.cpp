@@ -2,7 +2,7 @@
 #include <iostream>
 #include <algorithm>
 
-#include <SDL2/SDL.h>
+#include "SDL.h"
 
 #include "state/context.h"
 #include "state/state.h"
@@ -71,11 +71,12 @@ void DifficultyScreenState::HandleInput(Context& context) {
                     if (selected_menu->id == 3) {
                         context.game.level = hard;
                     }
-                    delete this;
                     if (selected_menu->id == 4) {
+						delete this;
                         context.state = new StartScreenState(context);
                     }
                     else {
+						delete this;
                         context.state = new GameScreenState(context);
                         context.game.StartGame();
                     }

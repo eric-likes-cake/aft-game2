@@ -1,12 +1,12 @@
 #include <iostream>
 
-#include <SDL2/SDL.h>
+#include "SDL.h"
 
 #include "state/context.h"
 #include "state/state.h"
 #include "state/game_over_screen_state.h"
 
-GameOverScreenState::GameOverScreenState(Context& context __attribute__((unused))) {
+GameOverScreenState::GameOverScreenState(Context& context) {
     
     SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
     
@@ -16,7 +16,7 @@ GameOverScreenState::GameOverScreenState(Context& context __attribute__((unused)
     selected_menu = menu_items.begin();
 }
 
-void GameOverScreenState::Draw(Context& context __attribute__((unused))) {
+void GameOverScreenState::Draw(Context& context) {
     
     State::Draw(context);
 }
