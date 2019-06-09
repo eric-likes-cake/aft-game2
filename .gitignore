@@ -1,6 +1,2 @@
-*.o
-*.exe
-
-game
-tetris-clone2
-core
+build/
+.vs/

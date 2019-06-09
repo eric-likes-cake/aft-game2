@@ -2,9 +2,9 @@
 #include <fstream>
 #include <string>
 #include <vector>
-#include <unistd.h>
+//#include <unistd.h>
 #include <sys/types.h>
-#include <pwd.h>
+//#include <pwd.h>
 #include <algorithm>
 #include <cstdio>
 
@@ -13,7 +13,7 @@
 static std::string GetFilePath();
 static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode mode);
 
-Record::Record(std::string _name, uint _score) : name(_name), score(_score) {
+Record::Record(std::string _name, unsigned int _score) : name(_name), score(_score) {
     
 }
 
@@ -21,7 +21,7 @@ std::string Record::GetName() {
     return name;
 }
 
-uint Record::GetScore() {
+unsigned int Record::GetScore() {
     return score;
 }
 
@@ -62,7 +62,7 @@ std::vector<Record> Record::GetTopScores() {
         size_t last_space_pos = line.rfind(' ');
         std::string name = line.substr(0, last_space_pos);
         std::string score_str = line.substr(last_space_pos + 1);
-        uint score;
+        unsigned int score;
         
         try {
             score = std::stoi(score_str);
@@ -110,12 +110,13 @@ static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode
 }
 
 static std::string GetFilePath() {
-    
-    char *homedir;
+    // todo make work on linux and windows
+    //char *homedir;
 
-    if ((homedir = getenv("HOME")) == NULL) {
-        homedir = getpwuid(getuid())->pw_dir;
-    }
-    
-    return std::string(homedir) + "/.game-scores";
+    //if ((homedir = getenv("HOME")) == NULL) {
+    //    homedir = getpwuid(getuid())->pw_dir;
+    //}
+    //
+    //return std::string(homedir) + "/.game-scores";
+	return "C:\\Users\\eric\\.game-scores";
 }

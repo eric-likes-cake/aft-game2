@@ -1,4 +1,4 @@
-#include <SDL2/SDL.h>
+#include "SDL.h"
 #include <iostream>
 #include <string>
 
@@ -128,6 +128,7 @@ void GameScreenState::Draw(Context& context) {
     if (context.game.IsGameOver()) {
         delete this;
         context.state = new GameOverScreenState(context);
+		return;
     }
     
     // check if any of the labels need updating

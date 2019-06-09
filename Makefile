@@ -13,7 +13,7 @@ OBJECTS     := obj/start_screen_state.o \
                obj/block.o \
                obj/record.o \
                obj/main.o
-PROGRAM     := tetris-clone2
+PROGRAM     := aft-game2
 
 vpath %.cpp src src/state
 

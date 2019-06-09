@@ -1,8 +1,8 @@
 #include <string>
 #include <iostream>
 
-#include <SDL2/SDL.h>
-#include <SDL2/SDL_ttf.h>
+#include "SDL.h"
+#include "SDL_ttf.h"
 
 #include "state/context.h"
 #include "state/state.h"
