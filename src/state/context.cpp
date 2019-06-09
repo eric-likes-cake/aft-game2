@@ -29,7 +29,8 @@ Context::Context(Game& _game, bool _quit, std::vector<Record> _top_scores) :
         }
     }
     
-    window = SDL_CreateWindow("Amazing Falling Tetromino Game", 100, 100, kScreenWidth, kScreenHeight, SDL_WINDOW_SHOWN);
+    window = SDL_CreateWindow("Amazing Falling Tetromino Game", 100, 100, kScreenWidth, kScreenHeight,
+                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     
     if (window == nullptr) {
         std::cerr << "Error creating window in Context constructor: " << SDL_GetError() << std::endl;
@@ -37,6 +38,8 @@ Context::Context(Game& _game, bool _quit, std::vector<Record> _top_scores) :
     }
     
     renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
+    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+    SDL_RenderSetLogicalSize(renderer, kScreenWidth, kScreenHeight);
     
     if (renderer == nullptr) {
         std::cerr << "Error creating renderer in Context constructor: " << SDL_GetError() << std::endl;
