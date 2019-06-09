@@ -34,7 +34,7 @@ public:
 private:
     Block current_block;
     Block next_block;
-    unsigned int score;
+    int score;
     GridType grid;
     Clock::time_point tick_start;
     bool game_over;
@@ -43,7 +43,7 @@ public:
     Game();
     void StartGame();
     void Tick();
-    unsigned int GetScore();
+    int GetScore();
     bool TranslateBlock(enum TranslateDirection);
     void RotateBlock();
     void Pause();

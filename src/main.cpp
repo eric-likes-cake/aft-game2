@@ -10,8 +10,7 @@
 #include "record.h"
 #include "state/context.h"
 
-int main(int argc, char *argv[]) {
-
+int main() {
     std::vector<Record> top_scores = Record::GetTopScores();
 
     Game game;
