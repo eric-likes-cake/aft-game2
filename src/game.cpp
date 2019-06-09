@@ -83,7 +83,7 @@ void Game::Tick() {
     }
 }
 
-unsigned int Game::GetScore() {
+int Game::GetScore() {
     
     return score;
 }
