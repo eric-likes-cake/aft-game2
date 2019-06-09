@@ -13,7 +13,7 @@
 static std::string GetFilePath();
 static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode mode);
 
-Record::Record(std::string _name, unsigned int _score) : name(_name), score(_score) {
+Record::Record(std::string _name, int _score) : name(_name), score(_score) {
     
 }
 
@@ -21,7 +21,7 @@ std::string Record::GetName() {
     return name;
 }
 
-unsigned int Record::GetScore() {
+int Record::GetScore() {
     return score;
 }
 
@@ -62,7 +62,7 @@ std::vector<Record> Record::GetTopScores() {
         size_t last_space_pos = line.rfind(' ');
         std::string name = line.substr(0, last_space_pos);
         std::string score_str = line.substr(last_space_pos + 1);
-        unsigned int score;
+        int score;
         
         try {
             score = std::stoi(score_str);

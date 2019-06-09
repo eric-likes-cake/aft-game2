@@ -8,12 +8,12 @@
 class Record {
     
     std::string name;
-    unsigned int score;
+    int score;
     
 public:
-    Record(std::string name, unsigned int score);
+    Record(std::string name, int score);
     std::string GetName();
-    unsigned int GetScore();
+    int GetScore();
     bool Save();
     static std::vector<Record> GetTopScores();
     static void DeleteScoresFile();
