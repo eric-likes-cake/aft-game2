@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(tetris-clone2)
+project(aft-game2)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/sdl2")
 
@@ -12,7 +12,7 @@ include_directories(
 )
 
 add_executable(
-    tetris-clone2
+    aft-game2
     WIN32
     src/state/start_screen_state.cpp
     src/state/difficulty_screen_state.cpp
@@ -27,5 +27,5 @@ add_executable(
     src/main.cpp
 )
 
-target_link_libraries(tetris-clone2 SDL2::Main)
-target_link_libraries(tetris-clone2 SDL2::TTF)
+target_link_libraries(aft-game2 SDL2::Main)
+target_link_libraries(aft-game2 SDL2::TTF)
