@@ -2,11 +2,15 @@
 #include <fstream>
 #include <string>
 #include <vector>
-//#include <unistd.h>
 #include <sys/types.h>
-//#include <pwd.h>
 #include <algorithm>
 #include <cstdio>
+
+#ifdef _WIN32
+#elif defined(__linux__)
+#include <unistd.h>
+#include <pwd.h>
+#endif
 
 #include "record.h"
 
@@ -110,13 +114,18 @@ static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode
 }
 
 static std::string GetFilePath() {
-    // todo make work on linux and windows
-    //char *homedir;
+#ifdef _WIN32
+    // todo use user folder on windows
+	return ".\\aft-game2-scores";
+#elif defined(__linux__)
+    char *homedir;
 
-    //if ((homedir = getenv("HOME")) == NULL) {
-    //    homedir = getpwuid(getuid())->pw_dir;
-    //}
-    //
-    //return std::string(homedir) + "/.game-scores";
-	return "C:\\Users\\eric\\.game-scores";
+    if ((homedir = getenv("HOME")) == NULL) {
+        homedir = getpwuid(getuid())->pw_dir;
+    }
+    
+    return std::string(homedir) + "/.aft-game2-scores";
+#else
+    return "./aft-game2-scores";
+#endif	
 }
