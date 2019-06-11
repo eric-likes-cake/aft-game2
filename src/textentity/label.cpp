@@ -3,6 +3,11 @@
 
 #include "textentity/label.h"
 
+Label2::Label2()
+{
+
+}
+
 Label2::Label2(std::string font_name, int font_size, SDL_Color font_color, SDL_Rect rect, std::string text) :
     font_name(font_name),
     font_size(font_size),

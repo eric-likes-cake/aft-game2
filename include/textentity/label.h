@@ -13,6 +13,7 @@ class Label2 {
     std::string text;
 
 public:
+    Label2();
     Label2(std::string font_name, int font_size, SDL_Color font_color, SDL_Rect rect, std::string text);
     std::string GetFontName();
     int GetFontSize();

@@ -15,7 +15,7 @@ class Canvas {
     // todo
     // std::vector<Menu> menus; // contains labels
     std::map<std::string, Label2> labels;
-    // std::map<std::string, std::map<int, TTF_Font>> fonts;
+    std::map<std::string, std::map<int, TTF_Font>> fonts;
     
 public:
     Canvas();
