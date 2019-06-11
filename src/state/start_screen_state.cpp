@@ -11,6 +11,8 @@
 #include "state/difficulty_screen_state.h"
 #include "record.h"
 
+#include "textentity/label.h"
+
 static const int kMenuItemVerticalSpace = 5;
 static const int kTopScoresMenuGroupID = 4;
 
@@ -38,7 +40,9 @@ StartScreenState::StartScreenState(Context& context) {
         return;
     }
     
-    Label top_scores_label(kTopScoresMenuGroupID, "Top Scores", black, {300, 200, 0, 0}, context.renderer);
+    Label2 test_label("NotoSans.ttf", 22, black, {300, 200, 0, 0}, "Top Scores");
+    
+    Label top_scores_label(kTopScoresMenuGroupID, test_label.GetText(), black, {300, 200, 0, 0}, context.renderer);
     labels.push_back(top_scores_label);
     
     int score_place = 1;

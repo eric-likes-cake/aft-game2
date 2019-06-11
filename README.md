@@ -3,3 +3,12 @@ my 2nd attempt making this game. first one was in rust, but i gave up on it. thi
 ## dependencies
 - libsdl2-dev
 - libsdl2-ttf-dev
+## Building with cmake
+```
+mkdir build
+cd build
+cmake ..
+make
+```
+## Building without cmake
+make

@@ -1,0 +1,6 @@
+#ifndef AFT_GAME2_INPUT_H_INCLUDED
+#define AFT_GAME2_INPUT_H_INCLUDED
+
+
+
+#endif
