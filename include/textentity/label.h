@@ -1,26 +1,29 @@
 #include <string>
 #include "SDL.h"
+#include "SDL_ttf.h"
 
 #ifndef AFT_GAME2_LABEL_H_INCLUDED
 #define AFT_GAME2_LABEL_H_INCLUDED
 
 class Label2 {
     
-    std::string font_name;
-    int font_size;
+    TTF_Font *font;
     SDL_Color font_color;
     SDL_Rect rect;
     std::string text;
+    SDL_Surface *surface;
+    SDL_Texture *texture;
 
 public:
     Label2();
-    Label2(std::string font_name, int font_size, SDL_Color font_color, SDL_Rect rect, std::string text);
-    std::string GetFontName();
-    int GetFontSize();
+    Label2(TTF_Font *font, SDL_Color font_color, SDL_Rect rect, std::string text, SDL_Renderer *renderer);
+    TTF_Font *GetFont();
     SDL_Color GetFontColor();
-    SDL_Rect GetRect();
+    SDL_Rect& GetRect();
     std::string GetText();
     void SetText(std::string text);
+    SDL_Surface *GetSurface();
+    SDL_Texture *GetTexture();
 };
 
 #endif
