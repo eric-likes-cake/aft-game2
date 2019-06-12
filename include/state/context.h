@@ -13,6 +13,7 @@ class DifficultyScreenState;
 class GameScreenState;
 class PausedGameScreenState;
 class GameOverScreenState;
+class EngineState;
 
 class Context
 {
@@ -37,6 +38,7 @@ public:
     friend class GameScreenState;
     friend class PausedGameScreenState;
     friend class GameOverScreenState;
+    friend class EngineState;
 };
 
 #endif

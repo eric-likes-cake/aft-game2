@@ -15,14 +15,19 @@ class Canvas {
     
     std::unordered_map<std::string, Label2> labels;
     std::map<std::pair<std::string, int>, TTF_Font*> fonts;
+    // this is the reverse of fonts...
+    std::map<TTF_Font*, std::pair<std::string, int>> font_info;
     
 public:
     Canvas();
     ~Canvas();
     TTF_Font *GetManagedFont(std::string font_name, int font_point);
-    void AddLabel(std::string identifier, Label2 label);
-    void DeleteLabel(std::string identifier);
-    void DrawLabels(SDL_Renderer *renderer);
+    void AddLabel(std::string key, Label2 label);
+    Label2 *GetLabel(std::string key);
+    void DeleteLabel(std::string key);
+    void RenameLabel(std::string key, std::string newkey);
+    void DrawLabels();
+    void EmitJson();
 };
 
 #endif

@@ -8,6 +8,7 @@
 class Label2 {
     
     TTF_Font *font;
+    SDL_Renderer *renderer;
     SDL_Color font_color;
     SDL_Rect rect;
     std::string text;
@@ -16,14 +17,20 @@ class Label2 {
 
 public:
     Label2();
-    Label2(TTF_Font *font, SDL_Color font_color, SDL_Rect rect, std::string text, SDL_Renderer *renderer);
+    Label2(TTF_Font *font, SDL_Renderer *renderer, SDL_Color font_color, SDL_Rect rect, std::string text);
     TTF_Font *GetFont();
+    SDL_Renderer *GetRenderer();
     SDL_Color GetFontColor();
+    void SetFontColor(SDL_Color color);
     SDL_Rect& GetRect();
+    void SetRect(SDL_Rect rect);
     std::string GetText();
     void SetText(std::string text);
     SDL_Surface *GetSurface();
     SDL_Texture *GetTexture();
+
+private:
+    void CreateTexture();
 };
 
 #endif

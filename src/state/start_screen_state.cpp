@@ -2,6 +2,7 @@
 #include <iostream>
 #include <algorithm>
 #include <stdio.h>
+#include <sstream>
 
 #include "SDL.h"
 
@@ -9,6 +10,7 @@
 #include "state/state.h"
 #include "state/start_screen_state.h"
 #include "state/difficulty_screen_state.h"
+#include "state/engine_state.h"
 #include "record.h"
 
 #include "textentity/canvas.h"
@@ -31,19 +33,19 @@ StartScreenState::StartScreenState(Context& context) {
     menu_item_rect.y += quit_label.rect.h + kMenuItemVerticalSpace;
     Label clear_label(3, "Clear top scores", white, menu_item_rect, context.renderer);
     
+    menu_item_rect.y += clear_label.rect.h + kMenuItemVerticalSpace;
+    Label engine_label(4, "Go to Engine", white, menu_item_rect, context.renderer);
+    
     menu_items.push_back(start_label);
     menu_items.push_back(quit_label);
     menu_items.push_back(clear_label);
+    menu_items.push_back(engine_label);
     
     selected_menu = menu_items.begin();
     
     if (!context.top_scores.size()) {
         return;
     }
-    
-    canvas.AddLabel("topscores-header", Label2(
-        canvas.GetManagedFont("NotoSans-Bold.ttf", 24), black, {275, 175, 0, 0}, "Test Label2", context.renderer
-    ));
     
     Label top_scores_label(kTopScoresMenuGroupID, "Top Scores", black, {300, 200, 0, 0}, context.renderer);
     labels.push_back(top_scores_label);
@@ -70,11 +72,15 @@ StartScreenState::StartScreenState(Context& context) {
         labels.push_back(item);
         next_y += 25;
     }
+    
+    canvas.AddLabel("test-label", Label2(
+        canvas.GetManagedFont("NotoSans-Bold.ttf", 24), context.renderer, black, {275, 175, 0, 0}, "Test Label2"
+    ));
 }
 void StartScreenState::Draw(Context& context) {
     
     State::Draw(context);
-    canvas.DrawLabels(context.renderer);
+    canvas.DrawLabels();
 }
 
 void StartScreenState::HandleInput(Context& context) {
@@ -121,9 +127,26 @@ void StartScreenState::HandleInput(Context& context) {
                         }
                         return;
                     }
+                    if (selected_menu->id == 4) {
+                        delete this;
+                        context.state = new EngineState(context);
+                        return;
+                    }
                     break;
                 default:
                     std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
+            }
+        }
+        
+        if (event.type == SDL_MOUSEMOTION) {
+            // printf("\rMouse Motion - x: %d, y: %d", event.motion.x, event.motion.y);
+            
+            Label2 *label = canvas.GetLabel("test-label");
+            if (label != nullptr) {
+                label->SetRect({event.motion.x, event.motion.y, 0 ,0});
+                std::ostringstream newtext;
+                newtext << "(" << event.motion.x << ", " << event.motion.y << ")";
+                label->SetText(newtext.str());
             }
         }
     }
