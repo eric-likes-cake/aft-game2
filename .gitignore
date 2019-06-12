@@ -1,4 +1,3 @@
 build/
 .vs/
-obj/*
-aft-game2
+*.o

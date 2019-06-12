@@ -10,5 +10,3 @@ cd build
 cmake ..
 make
 ```
-## Building without cmake
-make
