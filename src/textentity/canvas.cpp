@@ -107,3 +107,21 @@ void Canvas::EmitJson()
     std::cout << "    ]," << std::endl;
     std::cout << "}" << std::endl;
 }
+
+void Canvas::SetInput(std::string label_key)
+{
+    if (labels.count(label_key) != 0) {
+        input.SetFocused(true);
+        input_key = label_key;
+    }
+}
+
+void Canvas::HandleEvent(SDL_Event event)
+{
+    if (input.GetFocused()) {
+        input.HandleEvent(event);
+        if (labels.count(input_key) != 0) {
+            labels[input_key].SetText(input.GetText());
+        }
+    }
+}

@@ -39,12 +39,15 @@ GameScreenState::GameScreenState(Context& context) {
         {kScoreX + label3.rect.w + kHorizontalLabelSpace, kScoreHeight * 2, 0, 0},
         context.renderer
     );
-    if (!context.top_scores.empty()) {
+    
+    std::vector<Record> top_scores = Record::GetTopScores();
+    
+    if (!top_scores.empty()) {
         
         Label label5(5, "top score:", black, {kScoreX, kScoreHeight * 3, 0, 0}, context.renderer);
         Label label6(
             6,
-            context.top_scores[0].GetName() + " " + std::to_string(context.top_scores[0].GetScore()),
+            top_scores[0].GetName() + " " + std::to_string(top_scores[0].GetScore()),
             black,
             {kScoreX + label5.rect.w + kHorizontalLabelSpace, kScoreHeight * 3, 0, 0},
             context.renderer

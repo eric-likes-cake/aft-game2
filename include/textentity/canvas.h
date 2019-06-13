@@ -7,6 +7,7 @@
 #include "SDL_ttf.h"
 
 #include "textentity/label.h"
+#include "textentity/input.h"
 
 #ifndef AFT_GAME2_CANVAS_INCLUDED
 #define AFT_GAME2_CANVAS_INCLUDED
@@ -17,6 +18,9 @@ class Canvas {
     std::map<std::pair<std::string, int>, TTF_Font*> fonts;
     // this is the reverse of fonts...
     std::map<TTF_Font*, std::pair<std::string, int>> font_info;
+    // this is the key matching an existing label
+    std::string input_key;
+    Input input;
     
 public:
     Canvas();
@@ -28,6 +32,8 @@ public:
     void RenameLabel(std::string key, std::string newkey);
     void DrawLabels();
     void EmitJson();
+    void SetInput(std::string label_key);
+    void HandleEvent(SDL_Event event);
 };
 
 #endif

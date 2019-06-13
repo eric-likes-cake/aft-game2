@@ -15,6 +15,7 @@ public:
     std::string GetName();
     int GetScore();
     bool Save();
+    bool IsValid();
     static std::vector<Record> GetTopScores();
     static void DeleteScoresFile();
 };

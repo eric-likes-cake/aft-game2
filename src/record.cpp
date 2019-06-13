@@ -17,7 +17,7 @@
 static std::string GetFilePath();
 static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode mode);
 
-Record::Record(std::string _name, int _score) : name(_name), score(_score) {
+Record::Record(std::string name, int score) : name(name), score(score) {
     
 }
 
@@ -50,6 +50,16 @@ bool Record::Save() {
     }
     
     file.close();
+    return true;
+}
+
+bool Record::IsValid()
+{
+    if (name.size() == 0)
+        return false;
+    if (name.find_first_not_of(" \t\n\v\f\r") == std::string::npos) {
+        return false;
+    }
     return true;
 }
 

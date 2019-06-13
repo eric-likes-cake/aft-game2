@@ -7,14 +7,12 @@
 
 #include "SDL.h"
 #include "game.h"
-#include "record.h"
 #include "state/context.h"
 
 int main() {
-    std::vector<Record> top_scores = Record::GetTopScores();
 
     Game game;
-    Context context(game, false, top_scores);
+    Context context(game, false);
 
     while (!context.IsQuitted()) {
         context.Action();

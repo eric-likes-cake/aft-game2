@@ -5,6 +5,7 @@
 #include "SDL.h"
 #include "SDL_ttf.h"
 
+#include "textentity/canvas.h"
 #include "game.h"
 
 #ifndef STATE_H_INCLUDED
@@ -34,6 +35,7 @@ protected:
     Labels menu_items;
     Labels::iterator selected_menu;
     Labels labels;
+    Canvas canvas;
     void MenuUp();
     void MenuDown();
 public:

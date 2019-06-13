@@ -5,6 +5,11 @@
 #include "state/context.h"
 #include "state/state.h"
 #include "state/game_over_screen_state.h"
+#include "state/start_screen_state.h"
+
+#include "textentity/canvas.h"
+#include "textentity/label.h"
+#include "textentity/input.h"
 
 static const int kBlockSize = 24;
 static const int kHorizontalLabelSpace = 10;
@@ -29,14 +34,24 @@ GameOverScreenState::GameOverScreenState(Context& context) {
 	labels.push_back(game_over_label);
 
     selected_menu = menu_items.begin();
+    
+    canvas.AddLabel("name-entry-label", Label2(
+        canvas.GetManagedFont("NotoSans-Bold.ttf", 15), context.renderer, black, {100, 300, 0, 0}, "Enter your name: "
+    ));
+    
+    canvas.AddLabel("name-input", Label2(canvas.GetManagedFont("NotoSans-Bold.ttf", 24), context.renderer, black, {50, 320, 0, 0}, ""));
+    canvas.SetInput("name-input");
 }
 
 void GameOverScreenState::Draw(Context& context) {
     
     State::Draw(context);
+    canvas.DrawLabels();
 }
 
 void GameOverScreenState::HandleInput(Context& context) {
+    
+    Label2 *label;
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -45,8 +60,25 @@ void GameOverScreenState::HandleInput(Context& context) {
             context.quit = true;
         }
         
+        canvas.HandleEvent(event);
+        
         if (event.type == SDL_KEYDOWN) {
             switch (event.key.keysym.sym) {
+                case SDLK_RETURN:
+                case SDLK_RETURN2:
+                case SDLK_KP_ENTER:
+                    label = canvas.GetLabel("name-input");
+                    if (label != nullptr) {
+                        std::string name = label->GetText();
+                        Record your_score(name, context.game.GetScore());
+                        if (your_score.IsValid()) {
+                            your_score.Save();
+                        }
+                        delete this;
+                        context.state = new StartScreenState(context);
+                        return;
+                    }
+                    break;
                 default:
                     std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
             }
