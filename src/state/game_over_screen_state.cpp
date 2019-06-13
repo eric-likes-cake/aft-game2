@@ -67,6 +67,7 @@ void GameOverScreenState::HandleInput(Context& context) {
                 case SDLK_RETURN:
                 case SDLK_RETURN2:
                 case SDLK_KP_ENTER:
+                    canvas.StopInput();
                     label = canvas.GetLabel("name-input");
                     if (label != nullptr) {
                         std::string name = label->GetText();

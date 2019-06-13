@@ -1,7 +1,8 @@
 #include <string>
-#include <optional>
+#include <stack>
 #include <iostream>
 #include <stdio.h>
+#include "json/json.h"
 
 #include "SDL.h"
 #include "textentity/canvas.h"
@@ -48,6 +49,26 @@ Label2 *Canvas::GetLabel(std::string key)
     return nullptr;
 }
 
+Label2 *Canvas::GetLabelClicked(int x, int y)
+{
+    for (auto& it: labels) {
+        auto& label = it.second;
+        if (!label.GetVisible()) {
+            continue;
+        }
+        SDL_Rect& rect = label.GetRect();
+        if (x < rect.x || rect.x + rect.w < x) {
+            continue;
+        }
+        if (y < rect.y || rect.y + rect.h < y) {
+            continue;
+        }
+        return &label;
+    }
+    
+    return nullptr;
+}
+
 void Canvas::DeleteLabel(std::string key)
 {
     auto label_result = labels.find(key);
@@ -74,7 +95,19 @@ void Canvas::DrawLabels()
 {
     for (auto& it: labels) {
         auto label = it.second;
+        if (!label.GetVisible()) {
+            continue;
+        }
         SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
+        if (input.GetFocused() && it.first == input_key) {
+            SDL_Rect& rect = label.GetRect();
+            int x1 = rect.x + rect.w;
+            int y1 = rect.y;
+            int x2 = x1;
+            int y2 = rect.y + rect.h;
+            SDL_SetRenderDrawColor(label.GetRenderer(), 0, 0, 0, SDL_ALPHA_OPAQUE);
+            SDL_RenderDrawLine(label.GetRenderer(), x1, y1, x1, y2);
+        }
     }
 }
 
@@ -108,12 +141,39 @@ void Canvas::EmitJson()
     std::cout << "}" << std::endl;
 }
 
+void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
+{
+    Json::Reader reader;
+    Json::Value root;
+    reader.parse(json, root);
+    for(auto value : root["labels"]) {
+        TTF_Font *font = GetManagedFont(value["font-face"].asString(), value["font-point"].asInt());
+        Json::Value jsoncolor = value["font-color"];
+        SDL_Color color = {
+            (unsigned char) jsoncolor[0].asUInt(),
+            (unsigned char) jsoncolor[1].asUInt(),
+            (unsigned char) jsoncolor[2].asUInt(),
+            (unsigned char) jsoncolor[3].asUInt()
+        };
+        Json::Value position = value["position"];
+        SDL_Rect rect = {position[0].asInt(), position[1].asInt()};
+        Label2 label(font, renderer, color, rect, value["text"].asString());
+        AddLabel(value["key"].asString(), label);
+    }
+}
+
 void Canvas::SetInput(std::string label_key)
 {
     if (labels.count(label_key) != 0) {
         input.SetFocused(true);
         input_key = label_key;
     }
+}
+
+void Canvas::StopInput()
+{
+    input_key = "";
+    input.SetFocused(false);
 }
 
 void Canvas::HandleEvent(SDL_Event event)

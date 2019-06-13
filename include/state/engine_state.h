@@ -5,6 +5,11 @@
 #define ENGINE_STATE_DEFINED
 
 class EngineState : public State {
+    bool engine_buttons_visible;
+    // this canvas is where the tool will place new labels and generate json from
+    Canvas workspace;
+    // this canvas is used to edit details for a new label
+    Canvas editlabel;
 public:
     EngineState(Context& context);
     void Draw(Context& context);

@@ -11,6 +11,7 @@ class Label2 {
     SDL_Renderer *renderer;
     SDL_Color font_color;
     SDL_Rect rect;
+    bool visible;
     std::string text;
     SDL_Surface *surface;
     SDL_Texture *texture;
@@ -24,6 +25,8 @@ public:
     void SetFontColor(SDL_Color color);
     SDL_Rect& GetRect();
     void SetRect(SDL_Rect rect);
+    bool GetVisible();
+    void SetVisible(bool);
     std::string GetText();
     void SetText(std::string text);
     SDL_Surface *GetSurface();

@@ -9,6 +9,7 @@ Label2::Label2()
     font = nullptr;
     renderer = nullptr;
     surface = nullptr;
+    visible = true;
     texture = nullptr;
 }
 
@@ -21,6 +22,7 @@ Label2::Label2(TTF_Font *font, SDL_Renderer *renderer, SDL_Color font_color, SDL
 {
     surface = nullptr;
     texture = nullptr;
+    visible = true;
     CreateTexture();
 }
 
@@ -54,6 +56,16 @@ void Label2::SetRect(SDL_Rect rect)
 {
     this->rect = rect;
     CreateTexture();
+}
+
+bool Label2::GetVisible()
+{
+    return visible;
+}
+
+void Label2::SetVisible(bool visible)
+{
+    this->visible = visible;
 }
 
 std::string Label2::GetText()

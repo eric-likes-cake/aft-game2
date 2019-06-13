@@ -5,10 +5,14 @@ set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/sdl2")
 
 find_package(SDL2 REQUIRED)
 find_package(SDL2_ttf REQUIRED)
+find_package(jsoncpp REQUIRED)
+
+get_target_property(JSON_INC_PATH jsoncpp_lib INTERFACE_INCLUDE_DIRECTORIES)
 
 include_directories(
     include
     include/state
+    ${JSON_INC_PATH}
 )
 
 add_executable(
@@ -34,3 +38,4 @@ add_executable(
 
 target_link_libraries(aft-game2 SDL2::Main)
 target_link_libraries(aft-game2 SDL2::TTF)
+target_link_libraries(aft-game2 jsoncpp_lib)
