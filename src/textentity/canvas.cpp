@@ -29,8 +29,15 @@ void Canvas::AddLabel(Label2 label)
 {
     std::string font_name = label.GetFontName();
     int font_size = label.GetFontSize();
-    auto key = std::make_pair(font_name, font_size);
+    TTF_Font *font = GetFont(font_name, font_size);
+    label.SetFont(font_name, font_size, font);
+    labels[label.GetKey()] = label;
+}
+
+TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
+{
     TTF_Font *font = nullptr;
+    auto key = std::make_pair(font_name, font_size);
     
     if (fonts.count(key) != 0) {
         font = fonts[key];
@@ -46,8 +53,7 @@ void Canvas::AddLabel(Label2 label)
         fonts[key] = font;
     }
     
-    label.SetFont(font_name, font_size, font);
-    labels[label.GetKey()] = label;
+    return font;
 }
 
 Label2 *Canvas::GetLabel(std::string key)

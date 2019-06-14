@@ -3,6 +3,7 @@
 #include <array>
 #include <sstream>
 #include <memory.h>
+#include <stdio.h>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -153,7 +154,7 @@ static struct {
     int current_edit_label_step = 0;
     // this is normally new-label but it can be changed in the new
     // label form during the "label-key-input" step (first step).
-    std::string new_label_label;
+    std::string new_label_name;
 } state;
 
 EngineState::EngineState(Context& context)
@@ -229,8 +230,7 @@ void EngineState::HandleInput(Context& context)
                         NewLabel(context);
                     }
                 }
-                // apply change, stop editing textual input when final change
-                // is made (last step of the form)
+                // apply change on enter
                 switch (event.key.keysym.sym) {
                     case SDLK_RETURN:
                     case SDLK_RETURN2:
@@ -241,7 +241,7 @@ void EngineState::HandleInput(Context& context)
                 break;
             case SDL_MOUSEMOTION:
                 if (state.drag) {
-                    label = workspace.GetLabel("new-label");
+                    label = workspace.GetLabel(state.new_label_name);
                     int label_height = 0;
                     if (label != nullptr) {
                         label->SetRect({event.motion.x, event.motion.y, 0 ,0});
@@ -252,7 +252,7 @@ void EngineState::HandleInput(Context& context)
                         label->SetRect({event.motion.x, event.motion.y + label_height, 0 ,0});
                         std::ostringstream newtext;
                         newtext << "(" << event.motion.x << ", " << event.motion.y << ")";
-                        label->SetText(newtext.str());            
+                        label->SetText(newtext.str());
                     }
                 }
                 break;
@@ -275,6 +275,7 @@ void EngineState::NewLabel(Context& context)
     workspace.AddLabel(coordinates);
     editlabel.SetInput("label-key-input");
     state.label_edit = true;
+    state.new_label_name = "new-label";
 }
 /*
     "label-key-input",
@@ -289,42 +290,72 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
         return;
     }
     
-    // get the current step before proceeding to the next
+    // get the current step and apply changes before proceeding to the next
+    
     std::string& currentstep = edit_label_steps[state.current_edit_label_step];
+    Label2 *inputlabel = editlabel.GetLabel(currentstep);
+    Label2 *newlabel = workspace.GetLabel(state.new_label_name);
+    
+    if (inputlabel == nullptr) {
+        std::cerr << "Error getting inputlabel: " << currentstep << std::endl;
+        return;
+    }
+    
+    if (newlabel == nullptr) {
+        std::cerr << "Error getting newlabel: " << state.new_label_name << std::endl;
+        return;
+    }
     
     if (currentstep == "label-key-input") {
         // apply the label-key to the label called "new-label".
-        Label2 *label = editlabel.GetLabel("label-key-input");
-        workspace.RenameLabel("new-label", label->GetKey());
+        workspace.RenameLabel("new-label", inputlabel->GetText());
         // from here on, we must edit the label with its new key.
-        state.new_label_label = label->GetKey();
-        return;
+        state.new_label_name = inputlabel->GetText();
+        newlabel = workspace.GetLabel(inputlabel->GetText());
+        if (newlabel == nullptr) {
+            std::cerr << "Error getting newlabel (2): " << state.new_label_name << std::endl;
+            return;
+        }
     }
 
-    // TODO actually apply changes in all of the below steps
-
-    // if we've reached the last step, apply the final change and cease editing
-    if (currentstep == "font-point-input") {
+    else if (currentstep == "label-text-input") {
+        newlabel->SetText(inputlabel->GetText());
+    }
+    
+    else if (currentstep == "font-face-input") {
+        TTF_Font *fontptr = editlabel.GetFont(inputlabel->GetText(), newlabel->GetFontSize());
+        newlabel->SetFont(inputlabel->GetText(), newlabel->GetFontSize(), fontptr);
+        printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
+    }
+    
+    else if (currentstep == "font-point-input") {
         // apply font point
-        Label2 newlabel = editLabel.GetLabel(state.new_label_label);
-        label->SetFont(newlabel->GetFontName(), newlabel->);
-        // stop editing
+        std::string entry = inputlabel->GetText();
+        size_t failpos;
+        int fontsize = std::stoi(entry, &failpos);
+        if (failpos == 0) {
+            std::cerr << "Error parsing font size input: " << entry << ". numbers ONLY!" << std::endl;
+            fontsize = newlabel->GetFontSize();
+        }
+        TTF_Font *fontptr = editlabel.GetFont(newlabel->GetFontName(), fontsize);
+        newlabel->SetFont(newlabel->GetFontName(), fontsize, fontptr);
+        // stop editing and return
         workspace.DeleteLabel("new-label-coordinates");
         state.label_edit = false;
         state.current_edit_label_step = 0;
         editlabel.StopInput();
         workspace.StopInput();
-        return;    
+        printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
+        return;
     }
     
-    // jump to next step for simplicity
+    // proceed to the next step and enable input
+
     state.current_edit_label_step += 1;
     currentstep = edit_label_steps[state.current_edit_label_step];
     
-    // focus the next step and enable input
-    
     if (currentstep == "label-text-input") {
-        workspace.SetInput(state.new_label_label);
+        workspace.SetInput(state.new_label_name);
         editlabel.SetInput("label-text-input");
         return;
     }

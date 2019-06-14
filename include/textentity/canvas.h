@@ -24,6 +24,7 @@ public:
     Canvas();
     ~Canvas();
     void AddLabel(Label2 label);
+    TTF_Font *GetFont(std::string font_name, int font_size);
     Label2 *GetLabel(std::string key);
     Label2 *GetLabelClicked(int x, int y);
     void DeleteLabel(std::string key);
