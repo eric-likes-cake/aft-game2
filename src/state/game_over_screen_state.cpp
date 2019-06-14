@@ -35,11 +35,8 @@ GameOverScreenState::GameOverScreenState(Context& context) {
 
     selected_menu = menu_items.begin();
     
-    canvas.AddLabel("name-entry-label", Label2(
-        canvas.GetManagedFont("NotoSans-Bold.ttf", 15), context.renderer, black, {100, 300, 0, 0}, "Enter your name: "
-    ));
-    
-    canvas.AddLabel("name-input", Label2(canvas.GetManagedFont("NotoSans-Bold.ttf", 24), context.renderer, black, {50, 320, 0, 0}, ""));
+    canvas.AddLabel(Label2("name-entry-label", "NotoSans-Bold.ttf", 15, black, nullptr, true, {100, 300, 0, 0}, context.renderer, "Enter your name: ", nullptr, nullptr));
+    canvas.AddLabel(Label2("name-input", "NotoSans-Bold.ttf", 24, black, nullptr, true, {50, 320, 0, 0}, context.renderer, "", nullptr, nullptr));
     canvas.SetInput("name-input");
 }
 

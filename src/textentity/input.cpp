@@ -14,6 +14,11 @@ std::string Input::GetText()
     return text;
 }
 
+void Input::SetText(std::string newtext)
+{
+    text = newtext;
+}
+
 std::string Input::GetComposition()
 {
     return composition;
@@ -56,11 +61,6 @@ void Input::HandleEvent(SDL_Event event)
             switch (event.key.keysym.sym) {
                 case SDLK_BACKSPACE:
                     text = text.substr(0, text.size() - 1);
-                    break;
-                case SDLK_RETURN:
-                case SDLK_RETURN2:
-                case SDLK_KP_ENTER:
-                    SetFocused(false);
                     break;
             }
             break;

@@ -25,20 +25,29 @@ Canvas::~Canvas()
     }
 }
 
-TTF_Font *Canvas::GetManagedFont(std::string font_name, int font_point)
+void Canvas::AddLabel(Label2 label)
 {
-    auto key = std::make_pair(font_name, font_point);
-    if (fonts.count(key) == 0) {
-        fonts[key] = TTF_OpenFont(font_name.c_str(), font_point);
-        // store the reverse for EmitJson()
-        font_info[fonts[key]] = key;
+    std::string font_name = label.GetFontName();
+    int font_size = label.GetFontSize();
+    auto key = std::make_pair(font_name, font_size);
+    TTF_Font *font = nullptr;
+    
+    if (fonts.count(key) != 0) {
+        font = fonts[key];
     }
-    return fonts[key];
-}
-
-void Canvas::AddLabel(std::string key, Label2 label)
-{
-    labels[key] = label;
+    else {
+        font = TTF_OpenFont(font_name.c_str(), font_size);
+    }
+    
+    if (font == nullptr) {
+        std::cerr << "error loading font " << font_name << " " << font_size << std::endl;
+    }
+    else {
+        fonts[key] = font;
+    }
+    
+    label.SetFont(font_name, font_size, font);
+    labels[label.GetKey()] = label;
 }
 
 Label2 *Canvas::GetLabel(std::string key)
@@ -95,7 +104,7 @@ void Canvas::DrawLabels()
 {
     for (auto& it: labels) {
         auto label = it.second;
-        if (!label.GetVisible()) {
+        if (!label.GetVisible() || !label.Good()) {
             continue;
         }
         SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
@@ -131,7 +140,7 @@ void Canvas::EmitJson()
             label_entry_json_format,
             it.first.c_str(),
             // Get the font name and size from the reverse entry "font_info"
-            font_info[label.GetFont()].first.c_str(), font_info[label.GetFont()].second,
+            label.GetFontName().c_str(), label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
             label.GetText().c_str()
@@ -147,18 +156,26 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
     Json::Value root;
     reader.parse(json, root);
     for(auto value : root["labels"]) {
-        TTF_Font *font = GetManagedFont(value["font-face"].asString(), value["font-point"].asInt());
-        Json::Value jsoncolor = value["font-color"];
-        SDL_Color color = {
-            (unsigned char) jsoncolor[0].asUInt(),
-            (unsigned char) jsoncolor[1].asUInt(),
-            (unsigned char) jsoncolor[2].asUInt(),
-            (unsigned char) jsoncolor[3].asUInt()
+        SDL_Color font_color = {
+            (unsigned char) value["font-color"][0].asUInt(),
+            (unsigned char) value["font-color"][1].asUInt(),
+            (unsigned char) value["font-color"][2].asUInt(),
+            (unsigned char) value["font-color"][3].asUInt()
         };
-        Json::Value position = value["position"];
-        SDL_Rect rect = {position[0].asInt(), position[1].asInt()};
-        Label2 label(font, renderer, color, rect, value["text"].asString());
-        AddLabel(value["key"].asString(), label);
+        Label2 label(
+            value["key"].asString(),
+            value["font-face"].asString(),
+            value["font-point"].asInt(),
+            font_color,
+            nullptr,
+            true,
+            {value["position"][0].asInt(), value["position"][1].asInt(), 0, 0},
+            renderer,
+            value["text"].asString(),
+            nullptr,
+            nullptr
+        );
+        AddLabel(label);
     }
 }
 
@@ -167,6 +184,7 @@ void Canvas::SetInput(std::string label_key)
     if (labels.count(label_key) != 0) {
         input.SetFocused(true);
         input_key = label_key;
+        input.SetText(labels[label_key].GetText());
     }
 }
 

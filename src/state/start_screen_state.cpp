@@ -75,9 +75,7 @@ StartScreenState::StartScreenState(Context& context) {
         next_y += 25;
     }
     
-    canvas.AddLabel("test-label", Label2(
-        canvas.GetManagedFont("NotoSans-Bold.ttf", 24), context.renderer, black, {275, 175, 0, 0}, "Test Label2"
-    ));
+    canvas.AddLabel(Label2("test-label", "NotoSans-Bold.ttf", 24, black, nullptr, true, {275, 175, 0, 0}, context.renderer, "Test Label2", nullptr, nullptr));
 }
 void StartScreenState::Draw(Context& context) {
     

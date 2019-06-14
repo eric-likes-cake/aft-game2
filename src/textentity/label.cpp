@@ -9,31 +9,51 @@ Label2::Label2()
     font = nullptr;
     renderer = nullptr;
     surface = nullptr;
-    visible = true;
+    visible = false;
     texture = nullptr;
 }
 
-Label2::Label2(TTF_Font *font, SDL_Renderer *renderer, SDL_Color font_color, SDL_Rect rect, std::string text) :
-    font(font),
-    renderer(renderer),
+Label2::Label2(
+    std::string label_key,
+    std::string font_name,
+    int font_size,
+    SDL_Color font_color,
+    TTF_Font *font,
+    bool visible,
+    SDL_Rect rect,
+    SDL_Renderer *renderer,
+    std::string text,
+    SDL_Surface *surface,
+    SDL_Texture *texture
+) :
+    label_key(label_key),
+    font_name(font_name),
+    font_size(font_size),
     font_color(font_color),
+    font(font),
+    visible(visible),
     rect(rect),
-    text(text)
+    renderer(renderer),
+    text(text),
+    surface(surface),
+    texture(texture)
 {
-    surface = nullptr;
-    texture = nullptr;
-    visible = true;
     CreateTexture();
 }
 
-TTF_Font *Label2::GetFont()
+std::string Label2::GetKey()
 {
-    return font;
+    return label_key;
 }
 
-SDL_Renderer *Label2::GetRenderer()
+std::string Label2::GetFontName()
 {
-    return renderer;
+    return font_name;
+}
+
+int Label2::GetFontSize()
+{
+    return font_size;
 }
 
 SDL_Color Label2::GetFontColor()
@@ -44,6 +64,30 @@ SDL_Color Label2::GetFontColor()
 void Label2::SetFontColor(SDL_Color color)
 {
     font_color = color;
+    CreateTexture();
+}
+
+TTF_Font *Label2::GetFont()
+{
+    return font;
+}
+
+void Label2::SetFont(std::string font_name, int font_size, TTF_Font *font)
+{
+    this->font_name = font_name;
+    this->font_size = font_size;
+    this->font = font;
+    CreateTexture();
+}
+
+bool Label2::GetVisible()
+{
+    return visible;
+}
+
+void Label2::SetVisible(bool visible)
+{
+    this->visible = visible;
     CreateTexture();
 }
 
@@ -58,14 +102,9 @@ void Label2::SetRect(SDL_Rect rect)
     CreateTexture();
 }
 
-bool Label2::GetVisible()
+SDL_Renderer *Label2::GetRenderer()
 {
-    return visible;
-}
-
-void Label2::SetVisible(bool visible)
-{
-    this->visible = visible;
+    return renderer;
 }
 
 std::string Label2::GetText()
@@ -105,4 +144,21 @@ void Label2::CreateTexture()
         texture = SDL_CreateTextureFromSurface(renderer, surface);
         SDL_SetTextureAlphaMod(texture, font_color.a);
     }
+}
+
+bool Label2::Good()
+{
+    if (surface == nullptr) {
+        return false;
+    }
+    
+    if (texture == nullptr) {
+        return false;
+    }
+    
+    if (font == nullptr) {
+        return false;
+    }
+    
+    return true;
 }

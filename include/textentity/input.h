@@ -12,6 +12,7 @@ class Input {
 public:
     Input();
     std::string GetText();
+    void SetText(std::string);
     std::string GetComposition();
     int GetCursor();
     int GetSelectionLength();

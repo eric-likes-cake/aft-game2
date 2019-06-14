@@ -14,6 +14,8 @@ public:
     EngineState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
+    void NewLabel(Context& context);
+    void ApplyLabelChange(SDL_Event event, Context& context);
 };
 
 #endif
