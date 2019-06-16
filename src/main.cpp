@@ -9,7 +9,19 @@
 #include "game.h"
 #include "state/context.h"
 
-int main() {
+/*
+	Why main must have argc and argv.
+
+	View topic - unresolved external symbol _SDL_main - SDL
+	https://forums.libsdl.org/viewtopic.php?p=6757
+
+	On Windows, I have also found that declaring main as
+		int main()
+	won't do. Your "main" function should be defined as
+		int main(int argc, char *argv[])
+*/
+
+int main(int argc, char* argv[]) {
 
     Game game;
     Context context(game, false);
