@@ -98,12 +98,14 @@ void Canvas::DeleteLabel(std::string key)
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
-    labels[newkey] = labels[key];
-    
+    Label2 copy = labels[key];
+
     auto label_result = labels.find(key);
     if (label_result != labels.end()) {
         labels.erase(label_result);
     }
+
+    labels[newkey] = copy;
 }
 
 void Canvas::DrawLabels()
