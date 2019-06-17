@@ -79,7 +79,7 @@ Label2 *Canvas::GetLabel(std::string key)
 
 Label2 *Canvas::GetLabelClicked(int x, int y)
 {
-    for (auto& it: labels) {
+    for (auto& it : labels) {
         auto& label = it.second;
         if (!label.GetVisible()) {
             continue;
@@ -93,7 +93,37 @@ Label2 *Canvas::GetLabelClicked(int x, int y)
         }
         return &label;
     }
-    
+
+    return nullptr;
+}
+
+// repeated code is not good, removing this function would be an improvement.
+Label2* Canvas::GetMenuItem(std::string key)
+{
+    if (menu_items.count(key) != 0) {
+        return &menu_items[key];
+    }
+    return nullptr;
+}
+
+// this is also repeated code, needs work.
+Label2* Canvas::GetMenuItemClicked(int x, int y)
+{
+    for (auto& it : menu_items) {
+        auto& label = it.second;
+        if (!label.GetVisible()) {
+            continue;
+        }
+        SDL_Rect& rect = label.GetRect();
+        if (x < rect.x || rect.x + rect.w < x) {
+            continue;
+        }
+        if (y < rect.y || rect.y + rect.h < y) {
+            continue;
+        }
+        return &label;
+    }
+
     return nullptr;
 }
 
@@ -202,6 +232,21 @@ void Canvas::EmitJson()
             label.GetText().c_str()
         );
     }
+    // this code is repeated from above
+    std::cout << "    ]," << std::endl;
+    std::cout << "    \"menu-items\": [" << std::endl;
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        printf(
+            label_entry_json_format,
+            it.first.c_str(),
+            // Get the font name and size from the reverse entry "font_info"
+            label.GetFontName().c_str(), label.GetFontSize(),
+            label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
+            label.GetRect().x, label.GetRect().y,
+            label.GetText().c_str()
+        );
+    }
     std::cout << "    ]," << std::endl;
     std::cout << "}" << std::endl;
 }
@@ -232,6 +277,29 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             nullptr
         );
         AddLabel(label);
+    }
+    // this code is repeated from above (adding the labels)
+    for (auto value : root["menu-items"]) {
+        SDL_Color font_color = {
+            (unsigned char)value["font-color"][0].asUInt(),
+            (unsigned char)value["font-color"][1].asUInt(),
+            (unsigned char)value["font-color"][2].asUInt(),
+            (unsigned char)value["font-color"][3].asUInt()
+        };
+        Label2 label(
+            value["key"].asString(),
+            value["font-face"].asString(),
+            value["font-point"].asInt(),
+            font_color,
+            nullptr,
+            true,
+            { value["position"][0].asInt(), value["position"][1].asInt(), 0, 0 },
+            renderer,
+            value["text"].asString(),
+            nullptr,
+            nullptr
+        );
+        AddMenuItem(label);
     }
 }
 

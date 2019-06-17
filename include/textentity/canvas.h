@@ -14,7 +14,7 @@
 
 class Canvas {
     
-    std::unordered_map<std::string, Label2> labels;
+    std::map<std::string, Label2> labels;
     std::map<std::string, Label2> menu_items;
     std::string selected_menu_key;
     std::map<std::pair<std::string, int>, TTF_Font*> fonts;
@@ -30,6 +30,8 @@ public:
     TTF_Font *GetFont(std::string font_name, int font_size);
     Label2 *GetLabel(std::string key);
     Label2 *GetLabelClicked(int x, int y);
+    Label2 *GetMenuItem(std::string key);
+    Label2 *GetMenuItemClicked(int x, int y);
     void DeleteLabel(std::string key);
     void RenameLabel(std::string key, std::string newkey);
     void Draw();
