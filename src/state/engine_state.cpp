@@ -16,34 +16,25 @@
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"
-#include "textentity/menu.h"
 
 static const char *initial_labels = 
     "{\n"
     "    \"labels\": [\n"
     "       {\n"
-    "           \"key\": \"AddMenuItemButton\",\n"
-    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
-    "           \"font-point\": 12,\n"
-    "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [147, 1],\n"
-    "           \"text\": \"Add Menu Item\"\n"
-    "       },\n"
-    "       {\n"
     "           \"key\": \"EmitJsonButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [247, 2],\n"
+    "           \"position\": [173, 1],\n"
     "           \"text\": \"Emit JSON\"\n"
     "       },\n"
     "       {\n"
-    "           \"key\": \"NewMenuButton\",\n"
+    "           \"key\": \"AddMenuItemButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [73, 1],\n"
-    "           \"text\": \"New Menu\"\n"
+    "           \"position\": [74, 1],\n"
+    "           \"text\": \"Add Menu Item\"\n"
     "       },\n"
     "       {\n"
     "           \"key\": \"NewLabelButton\",\n"
@@ -159,14 +150,14 @@ void EngineState::Draw(Context& context)
     }
     
     State::Draw(context);
-    workspace.DrawLabels();
+    workspace.Draw();
     
     if (engine_buttons_visible) {
-        canvas.DrawLabels();
+        canvas.Draw();
     }
     
     if (engine_buttons_visible && is_edit_mode) {
-        label_form.DrawLabels();
+        label_form.Draw();
     }
 }
 
@@ -211,12 +202,16 @@ void EngineState::HandleInput(Context& context)
                 else if (clicked_tool != nullptr && clicked_tool->GetKey() == "NewLabelButton") {
                     NewLabel(context);
                 }
+                else if (clicked_tool != nullptr && clicked_tool->GetKey() == "AddMenuItemButton") {
+                    NewMenuItem(context);
+                }
             }
         }
 
         // handles textual input
         workspace.HandleEvent(event);
         label_form.HandleEvent(event);
+        canvas.HandleEvent(event);
         
         switch (event.type) {
             case SDL_QUIT:
@@ -403,4 +398,25 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
         label_form.SetInput("font-point-input");
         return;
     }
+}
+
+void EngineState::NewMenuItem(Context& context)
+{
+    static int next_id = 1;
+    static int next_row = 5;
+    SDL_Color white = { 255, 255, 255, SDL_ALPHA_OPAQUE };
+    std::ostringstream sstream;
+    sstream << "new-menu-item-" << std::to_string(next_id++);
+    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, nullptr, true, { 10, next_row, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    next_row += 38;
+    workspace.AddMenuItem(menu_item);
+    EditMenuItem(context, sstream.str());
+}
+
+void EngineState::EditMenuItem(Context& context, std::string label_key)
+{
+    SDL_Color black = { 0, 0, 0, 255 };
+    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, nullptr, true, { 200, 200, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    canvas.AddLabel(input);
+    canvas.SetInput("menu_item_input");
 }

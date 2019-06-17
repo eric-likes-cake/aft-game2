@@ -2,11 +2,15 @@
 #include <stack>
 #include <iostream>
 #include <stdio.h>
-#include "json/json.h"
+#include <sstream>
+#include <algorithm>
 
+#include "json/json.h"
 #include "SDL.h"
 #include "textentity/canvas.h"
 #include "textentity/label.h"
+
+static const int kMenuItemBackgroundBorder = 5;
 
 Canvas::Canvas()
 {
@@ -32,6 +36,15 @@ void Canvas::AddLabel(Label2 label)
     TTF_Font *font = GetFont(font_name, font_size);
     label.SetFont(font_name, font_size, font);
     labels[label.GetKey()] = label;
+}
+
+void Canvas::AddMenuItem(Label2 label)
+{
+    std::string font_name = label.GetFontName();
+    int font_size = label.GetFontSize();
+    TTF_Font* font = GetFont(font_name, font_size);
+    label.SetFont(font_name, font_size, font);
+    menu_items[label.GetKey()] = label;
 }
 
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
@@ -108,7 +121,7 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
     labels[newkey] = copy;
 }
 
-void Canvas::DrawLabels()
+void Canvas::Draw()
 {
     for (auto& it: labels) {
         auto label = it.second;
@@ -125,6 +138,41 @@ void Canvas::DrawLabels()
             SDL_SetRenderDrawColor(label.GetRenderer(), 0, 0, 0, SDL_ALPHA_OPAQUE);
             SDL_RenderDrawLine(label.GetRenderer(), x1, y1, x1, y2);
         }
+    }
+    SDL_Rect menu_item_background_area = { 0, 0, 0, 0 };
+
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        menu_item_background_area.h = std::max(menu_item_background_area.h, label.GetRect().h);
+        menu_item_background_area.w = std::max(menu_item_background_area.w, label.GetRect().w);
+    }
+
+    menu_item_background_area.w += kMenuItemBackgroundBorder * 2;
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        if (!label.GetVisible() || !label.Good()) {
+            continue;
+        }
+
+        if (selected_menu_key == it.first) {
+            if (SDL_SetRenderDrawColor(label.GetRenderer(), 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
+                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                return;
+            }
+        }
+        else {
+            if (SDL_SetRenderDrawColor(label.GetRenderer(), 150, 150, 150, SDL_ALPHA_OPAQUE) != 0) {
+                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                return;
+            }
+        }
+
+        menu_item_background_area.x = label.GetRect().x - kMenuItemBackgroundBorder;
+        menu_item_background_area.y = label.GetRect().y;
+
+        SDL_RenderFillRect(label.GetRenderer(), &menu_item_background_area);
+
+        SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
     }
 }
 
@@ -160,8 +208,8 @@ void Canvas::EmitJson()
 
 void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
 {
-    Json::Reader reader;
     Json::Value root;
+    Json::Reader reader;
     reader.parse(json, root);
     for(auto value : root["labels"]) {
         SDL_Color font_color = {

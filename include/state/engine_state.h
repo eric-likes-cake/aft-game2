@@ -27,6 +27,8 @@ private:
     void NewLabel(Context& context);
     void EditLabel(Context& context, std::string label_key);
     void ApplyLabelChange(SDL_Event event, Context& context);
+    void NewMenuItem(Context& context);
+    void EditMenuItem(Context& context, std::string label_key);
 };
 
 #endif

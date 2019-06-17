@@ -80,7 +80,7 @@ StartScreenState::StartScreenState(Context& context) {
 void StartScreenState::Draw(Context& context) {
     
     State::Draw(context);
-    canvas.DrawLabels();
+    canvas.Draw();
 }
 
 void StartScreenState::HandleInput(Context& context) {

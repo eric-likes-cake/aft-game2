@@ -72,11 +72,11 @@ void DifficultyScreenState::HandleInput(Context& context) {
                         context.game.level = hard;
                     }
                     if (selected_menu->id == 4) {
-						delete this;
+                        delete this;
                         context.state = new StartScreenState(context);
                     }
                     else {
-						delete this;
+                        delete this;
                         context.state = new GameScreenState(context);
                         context.game.StartGame();
                     }

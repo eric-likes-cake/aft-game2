@@ -20,18 +20,18 @@ GameOverScreenState::GameOverScreenState(Context& context) {
     
     SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
     
-	Label label1(1, "score:", black, { kScoreX, kScoreHeight * 1, 0, 0 }, context.renderer);
-	Label label2(
-		2,
-		std::to_string(context.game.GetScore()),
-		black,
-		{ kScoreX + label1.rect.w + kHorizontalLabelSpace, kScoreHeight * 1, 0, 0 },
-		context.renderer
-	);
+    Label label1(1, "score:", black, { kScoreX, kScoreHeight * 1, 0, 0 }, context.renderer);
+    Label label2(
+        2,
+        std::to_string(context.game.GetScore()),
+        black,
+        { kScoreX + label1.rect.w + kHorizontalLabelSpace, kScoreHeight * 1, 0, 0 },
+        context.renderer
+    );
     Label game_over_label(3, "Game Over", black, {250, 200, 0, 0}, context.renderer);
-	labels.push_back(label1);
-	labels.push_back(label2);
-	labels.push_back(game_over_label);
+    labels.push_back(label1);
+    labels.push_back(label2);
+    labels.push_back(game_over_label);
 
     selected_menu = menu_items.begin();
     
@@ -43,7 +43,7 @@ GameOverScreenState::GameOverScreenState(Context& context) {
 void GameOverScreenState::Draw(Context& context) {
     
     State::Draw(context);
-    canvas.DrawLabels();
+    canvas.Draw();
 }
 
 void GameOverScreenState::HandleInput(Context& context) {

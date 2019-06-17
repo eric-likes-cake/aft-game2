@@ -113,8 +113,8 @@ void GameScreenState::Draw(Context& context) {
     
     for (auto it: next_block.plot) {
         
-        int x = it.x;
-        int y = it.y;
+        int x = (int) it.x;
+        int y = (int) it.y;
         
         block_rect = {
             kScoreX + x * kBlockSize - 3 * kBlockSize,
@@ -131,7 +131,7 @@ void GameScreenState::Draw(Context& context) {
     if (context.game.IsGameOver()) {
         delete this;
         context.state = new GameOverScreenState(context);
-		return;
+        return;
     }
     
     // check if any of the labels need updating

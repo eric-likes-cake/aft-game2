@@ -16,7 +16,7 @@ enum BlockColor {
 struct GridCoordinate {
     double x;
     double y;
-    GridCoordinate() {};
+    GridCoordinate() { x = 0, y = 0; };
     GridCoordinate(double _x, double _y) : x(_x), y(_y) {};
 };
 

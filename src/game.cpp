@@ -1,6 +1,7 @@
 #include <vector>
 #include <chrono>
 #include <algorithm>
+#include <stdexcept>
 
 #include "block.h"
 #include "game.h"
@@ -14,7 +15,7 @@ Game::Game() {
             grid[x][y] = none;
         }
     }
-    
+    level = easy;
     score = 0;
     game_over = false;
 }
@@ -74,7 +75,7 @@ void Game::Tick() {
     RecomputeGrid(cleared_rows);
     
     // set score
-    score += 10 * cleared_rows.size();
+    score += 10 * (int) cleared_rows.size();
     
     // set level
     if (score > score_milestone) {
@@ -108,6 +109,9 @@ bool Game::TranslateBlock(TranslateDirection direction) {
     else if (direction == right) {
         x = 1;
         y = 0;
+    }
+    else {
+        throw std::runtime_error("error");
     }
     
     Block translated_block = current_block.Translated(x, y);
