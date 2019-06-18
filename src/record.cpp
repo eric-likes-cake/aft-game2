@@ -126,7 +126,7 @@ static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode
 static std::string GetFilePath() {
 #ifdef _WIN32
     // todo use user folder on windows
-	return ".\\aft-game2-scores";
+    return ".\\aft-game2-scores.txt";
 #elif defined(__linux__)
     char *homedir;
 

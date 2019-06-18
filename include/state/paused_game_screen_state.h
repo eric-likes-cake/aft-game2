@@ -9,6 +9,8 @@ public:
     PausedGameScreenState(Context& context);
     void Draw(Context& context);
     void HandleInput(Context& context);
+private:
+    void MenuClick(Label2*, Context& context);
 };
 
 #endif

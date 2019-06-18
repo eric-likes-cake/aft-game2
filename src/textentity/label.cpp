@@ -7,9 +7,12 @@
 Label2::Label2()
 {
     font = nullptr;
+    font_size = 0;
+    font_color = { 0, 0, 0, 0 };
+    visible = false;
+    rect = { 0, 0, 0, 0 };
     renderer = nullptr;
     surface = nullptr;
-    visible = false;
     texture = nullptr;
 }
 

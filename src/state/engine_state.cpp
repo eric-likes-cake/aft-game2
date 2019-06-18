@@ -13,37 +13,40 @@
 #include "state/context.h"
 #include "state/state.h"
 #include "state/engine_state.h"
+#include "state/start_screen_state.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"
-#include "textentity/menu.h"
 
 static const char *initial_labels = 
     "{\n"
     "    \"labels\": [\n"
     "       {\n"
-    "           \"key\": \"AddMenuItemButton\",\n"
+    "           \"key\": \"BackButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [147, 1],\n"
-    "           \"text\": \"Add Menu Item\"\n"
+    "           \"position\": [245, 1],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Back\"\n"
     "       },\n"
     "       {\n"
     "           \"key\": \"EmitJsonButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [247, 2],\n"
+    "           \"position\": [173, 1],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Emit JSON\"\n"
     "       },\n"
     "       {\n"
-    "           \"key\": \"NewMenuButton\",\n"
+    "           \"key\": \"AddMenuItemButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"position\": [73, 1],\n"
-    "           \"text\": \"New Menu\"\n"
+    "           \"position\": [74, 1],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Add Menu Item\"\n"
     "       },\n"
     "       {\n"
     "           \"key\": \"NewLabelButton\",\n"
@@ -51,6 +54,7 @@ static const char *initial_labels =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [4, 1],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"New Label\"\n"
     "       },\n"
     "       {\n"
@@ -59,9 +63,10 @@ static const char *initial_labels =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [604, 1],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Trash\"\n"
-    "       },\n"
-    "    ],\n"
+    "       }\n"
+    "    ]\n"
     "}\n";
 
 static const char *label_form_json = 
@@ -73,6 +78,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [340, 215],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Label key:\"\n"
     "       },\n"
     "       {\n"
@@ -81,6 +87,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [415, 215],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"new-label\"\n"
     "       },\n"
     "       {\n"
@@ -89,6 +96,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [340, 247],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Text:\"\n"
     "       },\n"
     "       {\n"
@@ -97,6 +105,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [415, 247],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"New Label2\"\n"
     "       },\n"
     "       {\n"
@@ -105,6 +114,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [340, 275],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Font face:\"\n"
     "       },\n"
     "       {\n"
@@ -113,6 +123,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [415, 275],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"NotoSans-Bold.ttf\"\n"
     "       },\n"
     "       {\n"
@@ -121,6 +132,7 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [340, 305],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"Font point:\"\n"
     "       },\n"
     "       {\n"
@@ -129,9 +141,10 @@ static const char *label_form_json =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"position\": [415, 305],\n"
+    "           \"visible\": true,\n"
     "           \"text\": \"24\"\n"
-    "       },\n"
-    "    ],\n"
+    "       }\n"
+    "    ]\n"
     "}\n";
 
 
@@ -158,15 +171,14 @@ void EngineState::Draw(Context& context)
         SDL_RenderFillRect(context.renderer, &buttons);
     }
     
-    State::Draw(context);
-    workspace.DrawLabels();
+    workspace.Draw();
     
     if (engine_buttons_visible) {
-        canvas.DrawLabels();
+        canvas.Draw();
     }
     
-    if (engine_buttons_visible && is_edit_mode) {
-        label_form.DrawLabels();
+    if (engine_buttons_visible && is_edit_label_mode) {
+        label_form.Draw();
     }
 }
 
@@ -195,7 +207,7 @@ void EngineState::HandleInput(Context& context)
             clicked_workspace = workspace.GetLabelClicked(clickx, clicky);
             
             if (clicked_workspace != nullptr) {
-                if (!is_edit_mode || (edit_label_key != clicked_workspace->GetKey())) {
+                if (!is_edit_label_mode || (edit_label_key != clicked_workspace->GetKey())) {
                     edit_label_key = clicked_workspace->GetKey();
                     EditLabel(context, clicked_workspace->GetKey());
                 }
@@ -203,7 +215,7 @@ void EngineState::HandleInput(Context& context)
             if (dragged_label == nullptr) {
                 if (clicked_label_form != nullptr) {
                     label_form.SetInput(clicked_label_form->GetKey());
-                    edit_form_key = clicked_label_form->GetKey();
+                    edit_label_form_key = clicked_label_form->GetKey();
                 }
                 else if (clicked_tool != nullptr && clicked_tool->GetKey() == "EmitJsonButton") {
                     workspace.EmitJson();
@@ -211,12 +223,21 @@ void EngineState::HandleInput(Context& context)
                 else if (clicked_tool != nullptr && clicked_tool->GetKey() == "NewLabelButton") {
                     NewLabel(context);
                 }
+                else if (clicked_tool != nullptr && clicked_tool->GetKey() == "AddMenuItemButton") {
+                    NewMenuItem(context);
+                }
+                else if (clicked_tool != nullptr && clicked_tool->GetKey() == "BackButton") {
+                    delete this;
+                    context.state = new StartScreenState(context);
+                    return;
+                }
             }
         }
 
         // handles textual input
         workspace.HandleEvent(event);
         label_form.HandleEvent(event);
+        canvas.HandleEvent(event);
         
         switch (event.type) {
             case SDL_QUIT:
@@ -241,6 +262,16 @@ void EngineState::HandleInput(Context& context)
                     case SDLK_RETURN2:
                     case SDLK_KP_ENTER:
                         ApplyLabelChange(event, context);
+                        if (is_edit_menu_mode) {
+                            Label2 *menu_item = workspace.GetMenuItem(edit_menu_key);
+                            Label2 *menu_item_input = canvas.GetLabel("menu_item_input");
+                            if (menu_item != nullptr && menu_item_input != nullptr) {
+                                menu_item->SetText(menu_item_input->GetText());
+                            }
+                            menu_item_input = nullptr;
+                            canvas.DeleteLabel("menu_item_input");
+                            is_edit_menu_mode = false;
+                        }
                         break;
                 }
                 break;
@@ -271,7 +302,7 @@ void EngineState::HandleInput(Context& context)
                 if (dragged_label != nullptr && clicked_tool != nullptr && clicked_tool->GetKey() == "TrashButton") {
                     workspace.DeleteLabel(edit_label_key);
                     canvas.DeleteLabel("edit-label-coordinates");
-                    is_edit_mode = false;
+                    is_edit_label_mode = false;
                     label_form.StopInput();
                     workspace.StopInput();
                 }
@@ -306,8 +337,8 @@ void EngineState::EditLabel(Context& context, std::string label_key)
     std::string coordinate_text = "(" + std::to_string(rect.x) + ", " + std::to_string(rect.y) + ")";
     Label2 coordinates("edit-label-coordinates", "NotoSans-Regular.ttf", 12, black, nullptr, true, rect, context.renderer, coordinate_text, nullptr, nullptr);
     canvas.AddLabel(coordinates);
-    edit_form_key = "label-key-input";
-    is_edit_mode = true;
+    edit_label_form_key = "label-key-input";
+    is_edit_label_mode = true;
     edit_label_key = label_key;
     label_form.GetLabel("label-key-input")->SetText(new_label->GetKey());
     label_form.GetLabel("label-text-input")->SetText(new_label->GetText());
@@ -319,17 +350,17 @@ void EngineState::EditLabel(Context& context, std::string label_key)
 void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
 {
     // nothing to do
-    if (!is_edit_mode) {
+    if (!is_edit_label_mode) {
         return;
     }
     
     // get the current step and apply changes before proceeding to the next
     
-    Label2 *inputlabel = label_form.GetLabel(edit_form_key);
+    Label2 *inputlabel = label_form.GetLabel(edit_label_form_key);
     Label2 *newlabel = workspace.GetLabel(edit_label_key);
     
     if (inputlabel == nullptr) {
-        std::cerr << "Error getting inputlabel: " << edit_form_key << std::endl;
+        std::cerr << "Error getting inputlabel: " << edit_label_form_key << std::endl;
         return;
     }
     
@@ -338,7 +369,7 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
         return;
     }
     
-    if (edit_form_key == "label-key-input") {
+    if (edit_label_form_key == "label-key-input") {
         // apply the label-key.
         workspace.RenameLabel(edit_label_key, inputlabel->GetText());
         // from here on, we must edit the label with its new key.
@@ -350,17 +381,17 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
         }
     }
 
-    else if (edit_form_key == "label-text-input") {
+    else if (edit_label_form_key == "label-text-input") {
         newlabel->SetText(inputlabel->GetText());
     }
     
-    else if (edit_form_key == "font-face-input") {
+    else if (edit_label_form_key == "font-face-input") {
         TTF_Font *fontptr = label_form.GetFont(inputlabel->GetText(), newlabel->GetFontSize());
         newlabel->SetFont(inputlabel->GetText(), newlabel->GetFontSize(), fontptr);
         printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
     }
     
-    else if (edit_form_key == "font-point-input") {
+    else if (edit_label_form_key == "font-point-input") {
         // apply font point
         std::string entry = inputlabel->GetText();
         size_t failpos;
@@ -373,7 +404,7 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
         newlabel->SetFont(newlabel->GetFontName(), fontsize, fontptr);
         // stop editing and return
         canvas.DeleteLabel("edit-label-coordinates");
-        is_edit_mode = false;
+        is_edit_label_mode = false;
         label_form.StopInput();
         workspace.StopInput();
         printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
@@ -382,25 +413,48 @@ void EngineState::ApplyLabelChange(SDL_Event event, Context& context)
     
     // proceed to the next step and enable input
 
-    if (edit_form_next_step_map.count(edit_form_key) == 0) {
+    if (edit_form_next_step_map.count(edit_label_form_key) == 0) {
         return;
     }
-    edit_form_key = edit_form_next_step_map[edit_form_key];
+    edit_label_form_key = edit_form_next_step_map[edit_label_form_key];
     
-    if (edit_form_key == "label-text-input") {
+    if (edit_label_form_key == "label-text-input") {
         workspace.SetInput(edit_label_key);
         label_form.SetInput("label-text-input");
         return;
     }
     
-    if (edit_form_key == "font-face-input") {
+    if (edit_label_form_key == "font-face-input") {
         workspace.StopInput();
         label_form.SetInput("font-face-input");
         return;
     }
     
-    if (edit_form_key == "font-point-input") {
+    if (edit_label_form_key == "font-point-input") {
         label_form.SetInput("font-point-input");
         return;
     }
+}
+
+void EngineState::NewMenuItem(Context& context)
+{
+    static int next_id = 1;
+    static int next_row = 5;
+    SDL_Color white = { 255, 255, 255, SDL_ALPHA_OPAQUE };
+    std::ostringstream sstream;
+    sstream << "new-menu-item-" << std::to_string(next_id++);
+    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, nullptr, true, { 10, next_row, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    next_row += 38;
+    workspace.AddMenuItem(menu_item);
+    EditMenuItem(context, sstream.str());
+}
+
+void EngineState::EditMenuItem(Context& context, std::string label_key)
+{
+    SDL_Color black = { 0, 0, 0, 255 };
+    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, nullptr, true, { 200, 200, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    canvas.AddLabel(input);
+    canvas.SetInput("menu_item_input");
+    edit_menu_key = label_key;
+    is_edit_menu_mode = true;
 }

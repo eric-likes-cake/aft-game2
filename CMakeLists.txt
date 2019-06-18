@@ -18,7 +18,6 @@ add_executable(
     src/textentity/canvas.cpp
     src/textentity/input.cpp
     src/textentity/label.cpp
-    src/textentity/menu.cpp
     src/state/start_screen_state.cpp
     src/state/engine_state.cpp
     src/state/difficulty_screen_state.cpp

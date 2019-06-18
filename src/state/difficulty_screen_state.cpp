@@ -11,79 +11,112 @@
 #include "state/game_screen_state.h"
 #include "game.h"
 
-static const int kMenuItemVerticalSpace = 5;
+static const char* initial_canvas =
+    "{\n"
+    "    \"labels\": [],\n"
+    "    \"menu-items\": [\n"
+    "       {\n"
+    "           \"key\": \"easy-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 5],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Easy\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"medium-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 43],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Medium\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"hard-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 81],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Hard\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"back-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 119],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Go back\"\n"
+    "       }\n"
+    "    ]\n"
+    "}\n";
 
-DifficultyScreenState::DifficultyScreenState(Context& context) {
-    
-    SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
-    
-    SDL_Rect menu_item_rect = {10, kMenuItemVerticalSpace, 0, 0};
-    Label easy_label(1, "Easy", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += easy_label.rect.h + kMenuItemVerticalSpace;
-    Label medium_label(2, "Medium", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += medium_label.rect.h + kMenuItemVerticalSpace;
-    Label hard_label(3, "Hard", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += hard_label.rect.h + kMenuItemVerticalSpace;
-    Label go_back_label(4, "Go back", white, menu_item_rect, context.renderer);
-    
-    menu_items.push_back(easy_label);
-    menu_items.push_back(medium_label);
-    menu_items.push_back(hard_label);
-    menu_items.push_back(go_back_label);
-    
-    selected_menu = menu_items.begin();
+DifficultyScreenState::DifficultyScreenState(Context& context)
+{
+    canvas.InitializeJson(initial_canvas, context.renderer);
 }
 
 void DifficultyScreenState::Draw(Context& context) {
     
-    State::Draw(context);
+    canvas.Draw();
 }
 
 void DifficultyScreenState::HandleInput(Context& context) {
-    
+
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        
+
         if (event.type == SDL_QUIT) {
             context.quit = true;
         }
-        
-        if (event.type == SDL_KEYDOWN) {
-            switch (event.key.keysym.sym) {
-                case SDLK_UP:
-                    MenuUp();
-                    break;
-                case SDLK_DOWN:
-                    MenuDown();
-                    break;
-                case SDLK_RETURN:
-                case SDLK_RETURN2:
-                case SDLK_KP_ENTER:
-                    if (selected_menu->id == 1) {
-                        context.game.level = easy;
-                    }
-                    if (selected_menu->id == 2) {
-                        context.game.level = medium;
-                    }
-                    if (selected_menu->id == 3) {
-                        context.game.level = hard;
-                    }
-                    if (selected_menu->id == 4) {
-						delete this;
-                        context.state = new StartScreenState(context);
-                    }
-                    else {
-						delete this;
-                        context.state = new GameScreenState(context);
-                        context.game.StartGame();
-                    }
-                    return;
-                default:
-                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
+
+        if (event.type == SDL_MOUSEMOTION) {
+            Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
+            if (menu_item != nullptr) {
+                canvas.selected_menu_key = menu_item->GetKey();
+            }
+            else {
+                canvas.selected_menu_key = "";
             }
         }
+
+        int mouse_x, mouse_y;
+        if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+            Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
+            MenuClick(menu_item, context);
+            return;
+        }
     }
+}
+
+// this function deletes "this" so always return after calling it.
+void DifficultyScreenState::MenuClick(Label2* menu_item, Context& context)
+{
+    if (menu_item == nullptr) {
+        return;
+    }
+
+    std::string key = menu_item->GetKey();
+
+    if (key == "easy-button") {
+        context.game.level = easy;
+    }
+    else if (key == "medium-button") {
+        context.game.level = medium;
+    }
+    else if (key == "hard-button") {
+        context.game.level = hard;
+    }
+    else if (key == "back-button") {
+        delete this;
+        context.state = new StartScreenState(context);
+        return;
+    }
+
+    delete this;
+    context.state = new GameScreenState(context);
+    context.game.StartGame();
 }

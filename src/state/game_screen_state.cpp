@@ -11,70 +11,135 @@
 #include "state/paused_game_screen_state.h"
 #include "state/game_over_screen_state.h"
 
+static const char *initial_canvas = 
+    "{\n"
+    "    \"labels\": [\n"
+    "       {\n"
+    "           \"key\": \"level-display\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [413, 101],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"New Label2\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"level-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [270, 105],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"level:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"new-label-14\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [334, 410],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Press P to pause\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"next-block-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [1115, 285],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Next xt-tetromino-label\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"next-tetromino-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [339, 234],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Next tetromino\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"next-tetromino-position\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [420, 300],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"X\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-display-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [417, 48],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"0\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [271, 48],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"score:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"top-score-display\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [416, 160],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"<player> <score>\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"top-score-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [269, 160],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"top-score:\"\n"
+    "       }\n"
+    "    ],\n"
+    "    \"menu-items\": [\n"
+    "    ]\n"
+    "}\n";
 static const int kBlockSize = 24;
 static const int kBlockBorderWidth = 2;
-static const int kHorizontalLabelSpace = 10;
-static const int kScoreX = kBlockSize * GRID_COLUMNS + 25;
-static const int kScoreHeight = 25;
 
 static SDL_Color GetColor(BlockColor);
 
 GameScreenState::GameScreenState(Context& context) {
     
-    SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
-    
-    Label label1(1, "score:", black, {kScoreX, kScoreHeight * 1, 0, 0}, context.renderer);
-    Label label2(
-        2,
-        std::to_string(context.game.GetScore()),
-        black,
-        {kScoreX + label1.rect.w + kHorizontalLabelSpace, kScoreHeight * 1, 0, 0},
-        context.renderer
-    );
-    Label label3(3, "level:", black, {kScoreX, kScoreHeight * 2, 0, 0}, context.renderer);
-    Label label4(
-        4,
-        context.game.GetLevelName(),
-        black,
-        {kScoreX + label3.rect.w + kHorizontalLabelSpace, kScoreHeight * 2, 0, 0},
-        context.renderer
-    );
-    
+    canvas.InitializeJson(initial_canvas, context.renderer);
+
+    current_score = context.game.GetScore();
+    current_level = context.game.GetLevel();
+    canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
+    canvas.GetLabel("level-display")->SetText(context.game.GetLevelName());
+
     std::vector<Record> top_scores = Record::GetTopScores();
     
     if (!top_scores.empty()) {
-        
-        Label label5(5, "top score:", black, {kScoreX, kScoreHeight * 3, 0, 0}, context.renderer);
-        Label label6(
-            6,
-            top_scores[0].GetName() + " " + std::to_string(top_scores[0].GetScore()),
-            black,
-            {kScoreX + label5.rect.w + kHorizontalLabelSpace, kScoreHeight * 3, 0, 0},
-            context.renderer
-        );
-        labels.push_back(label5);
-        labels.push_back(label6);
+        std::string display = top_scores[0].GetName() + " " + std::to_string(top_scores[0].GetScore());
+        canvas.GetLabel("top-score-label")->SetVisible(true);
+        canvas.GetLabel("top-score-display")->SetVisible(true);
+        canvas.GetLabel("top-score-display")->SetText(display);
     }
     
-    Label label7(7, "next block:", black, {kScoreX, kScoreHeight * 4, 0, 0}, context.renderer);
-    Label label8(8, "Press P to pause", black, {kScoreX, 400, 0, 0}, context.renderer);
-    
-    labels.push_back(label1);
-    labels.push_back(label2);
-    labels.push_back(label3);
-    labels.push_back(label4);
-    labels.push_back(label7);
-    labels.push_back(label8);
-    
-    selected_menu = menu_items.begin();
-    
+    next_block_position = canvas.GetLabel("next-tetromino-position")->GetRect();
+
     game_board_rect = {0, 0, kBlockSize * GRID_COLUMNS, kBlockSize * GRID_ROWS};
 }
 
 void GameScreenState::Draw(Context& context) {
     
-    State::Draw(context);
-    
+    canvas.Draw();
+
     SDL_SetRenderDrawColor(context.renderer, 0, 0, 0, 255);
     SDL_RenderFillRect(context.renderer, &game_board_rect);
     
@@ -110,18 +175,13 @@ void GameScreenState::Draw(Context& context) {
     
     Block next_block = context.game.GetNextBlock();
     SDL_Color sdlcolor = GetColor(next_block.color);
-    
+
     for (auto it: next_block.plot) {
         
-        int x = it.x;
-        int y = it.y;
-        
-        block_rect = {
-            kScoreX + x * kBlockSize - 3 * kBlockSize,
-            game_board_rect.y + game_board_rect.h - (y + 1) * kBlockSize + kScoreHeight * 6,
-            kBlockSize,
-            kBlockSize
-        };
+        double x = next_block_position.x + game_board_rect.x + (it.x - next_block.center.x) * kBlockSize;
+        double y = next_block_position.y + game_board_rect.y + game_board_rect.h - (it.y + 1) * kBlockSize;
+
+        block_rect = { (int) x, (int) y, kBlockSize, kBlockSize };
         SDL_SetRenderDrawColor(context.renderer, sdlcolor.r, sdlcolor.g, sdlcolor.b, sdlcolor.a);
         SDL_RenderFillRect(context.renderer, &block_rect);
         SDL_SetRenderDrawColor(context.renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
@@ -131,16 +191,19 @@ void GameScreenState::Draw(Context& context) {
     if (context.game.IsGameOver()) {
         delete this;
         context.state = new GameOverScreenState(context);
-		return;
+        return;
     }
     
-    // check if any of the labels need updating
+    // check if the level or the score need updating
     
-    static int score = context.game.GetScore();
-    
-    if (context.game.GetScore() != score) {
-        delete this;
-        context.state = new GameScreenState(context);
+    if (current_score != context.game.GetScore()) {
+        current_score = context.game.GetScore();
+        canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
+    }
+
+    if (current_level != context.game.GetLevel()) {
+        current_level = context.game.GetLevel();
+        canvas.GetLabel("level-display")->SetText(context.game.GetLevelName());
     }
 }
 
@@ -205,5 +268,7 @@ static SDL_Color GetColor(BlockColor color) {
             return {255, 255, 255, SDL_ALPHA_OPAQUE};
         case none:
             return {0, 0, 0, SDL_ALPHA_OPAQUE};
+        default:
+            throw std::exception("BlockColor not found.");
     }
 }

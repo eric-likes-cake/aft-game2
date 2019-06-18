@@ -2,11 +2,15 @@
 #include <stack>
 #include <iostream>
 #include <stdio.h>
-#include "json/json.h"
+#include <sstream>
+#include <algorithm>
 
+#include "json/json.h"
 #include "SDL.h"
 #include "textentity/canvas.h"
 #include "textentity/label.h"
+
+static const int kMenuItemBackgroundBorder = 5;
 
 Canvas::Canvas()
 {
@@ -32,6 +36,18 @@ void Canvas::AddLabel(Label2 label)
     TTF_Font *font = GetFont(font_name, font_size);
     label.SetFont(font_name, font_size, font);
     labels[label.GetKey()] = label;
+}
+
+void Canvas::AddMenuItem(Label2 label)
+{
+    std::string font_name = label.GetFontName();
+    int font_size = label.GetFontSize();
+    TTF_Font* font = GetFont(font_name, font_size);
+    label.SetFont(font_name, font_size, font);
+    // get the widest menu item width
+    SDL_Rect rect = label.GetRect();
+    widest_menu_item_width = std::max(rect.w, widest_menu_item_width);
+    menu_items[label.GetKey()] = label;
 }
 
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
@@ -66,7 +82,7 @@ Label2 *Canvas::GetLabel(std::string key)
 
 Label2 *Canvas::GetLabelClicked(int x, int y)
 {
-    for (auto& it: labels) {
+    for (auto& it : labels) {
         auto& label = it.second;
         if (!label.GetVisible()) {
             continue;
@@ -80,7 +96,38 @@ Label2 *Canvas::GetLabelClicked(int x, int y)
         }
         return &label;
     }
-    
+
+    return nullptr;
+}
+
+// repeated code is not good, removing this function would be an improvement.
+Label2* Canvas::GetMenuItem(std::string key)
+{
+    if (menu_items.count(key) != 0) {
+        return &menu_items[key];
+    }
+    return nullptr;
+}
+
+Label2* Canvas::GetMenuItemClicked(int x, int y)
+{
+    for (auto& it : menu_items) {
+        auto& label = it.second;
+        if (!label.GetVisible()) {
+            continue;
+        }
+        // use the widest w to check so that hovers/clicks within
+        // the empty space portion of a menu_item are still registered
+        SDL_Rect& rect = label.GetRect();
+        if (x < rect.x || rect.x + widest_menu_item_width < x) {
+            continue;
+        }
+        if (y < rect.y || rect.y + rect.h < y) {
+            continue;
+        }
+        return &label;
+    }
+
     return nullptr;
 }
 
@@ -98,6 +145,10 @@ void Canvas::DeleteLabel(std::string key)
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
+    if (key == newkey) {
+        return;
+    }
+
     Label2 copy = labels[key];
 
     auto label_result = labels.find(key);
@@ -108,7 +159,7 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
     labels[newkey] = copy;
 }
 
-void Canvas::DrawLabels()
+void Canvas::Draw()
 {
     for (auto& it: labels) {
         auto label = it.second;
@@ -126,6 +177,41 @@ void Canvas::DrawLabels()
             SDL_RenderDrawLine(label.GetRenderer(), x1, y1, x1, y2);
         }
     }
+    SDL_Rect menu_item_background_area = { 0, 0, 0, 0 };
+
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        menu_item_background_area.h = std::max(menu_item_background_area.h, label.GetRect().h);
+        menu_item_background_area.w = std::max(menu_item_background_area.w, label.GetRect().w);
+    }
+
+    menu_item_background_area.w += kMenuItemBackgroundBorder * 2;
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        if (!label.GetVisible() || !label.Good()) {
+            continue;
+        }
+
+        if (selected_menu_key == it.first) {
+            if (SDL_SetRenderDrawColor(label.GetRenderer(), 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
+                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                return;
+            }
+        }
+        else {
+            if (SDL_SetRenderDrawColor(label.GetRenderer(), 150, 150, 150, SDL_ALPHA_OPAQUE) != 0) {
+                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                return;
+            }
+        }
+
+        menu_item_background_area.x = label.GetRect().x - kMenuItemBackgroundBorder;
+        menu_item_background_area.y = label.GetRect().y;
+
+        SDL_RenderFillRect(label.GetRenderer(), &menu_item_background_area);
+
+        SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
+    }
 }
 
 static const char *label_entry_json_format = 
@@ -135,6 +221,7 @@ static const char *label_entry_json_format =
     "           \"font-point\": %d,\n"
     "           \"font-color\": [%d, %d, %d, %d],\n"
     "           \"position\": [%d, %d],\n"
+    "           \"visible\": %s,\n"
     "           \"text\": \"%s\"\n"
     "       },\n";
 
@@ -151,6 +238,23 @@ void Canvas::EmitJson()
             label.GetFontName().c_str(), label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
+            "true",
+            label.GetText().c_str()
+        );
+    }
+    // this code is repeated from above
+    std::cout << "    ]," << std::endl;
+    std::cout << "    \"menu-items\": [" << std::endl;
+    for (auto& it : menu_items) {
+        auto label = it.second;
+        printf(
+            label_entry_json_format,
+            it.first.c_str(),
+            // Get the font name and size from the reverse entry "font_info"
+            label.GetFontName().c_str(), label.GetFontSize(),
+            label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
+            label.GetRect().x, label.GetRect().y,
+            "true",
             label.GetText().c_str()
         );
     }
@@ -160,9 +264,19 @@ void Canvas::EmitJson()
 
 void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
 {
-    Json::Reader reader;
+
+    std::string errors;
     Json::Value root;
-    reader.parse(json, root);
+    Json::CharReaderBuilder builder;
+    Json::CharReader* reader = builder.newCharReader();
+    bool success = reader->parse(json.c_str(), json.c_str() + json.size(), &root, &errors);
+    delete reader;
+
+    if (!success) {
+        std::cout << "Error parsing json: " << errors << std::endl;
+        return;
+    }
+
     for(auto value : root["labels"]) {
         SDL_Color font_color = {
             (unsigned char) value["font-color"][0].asUInt(),
@@ -176,7 +290,7 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             value["font-point"].asInt(),
             font_color,
             nullptr,
-            true,
+            value["visible"].asBool(),
             {value["position"][0].asInt(), value["position"][1].asInt(), 0, 0},
             renderer,
             value["text"].asString(),
@@ -184,6 +298,29 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             nullptr
         );
         AddLabel(label);
+    }
+    // this code is repeated from above (adding the labels)
+    for (auto value : root["menu-items"]) {
+        SDL_Color font_color = {
+            (unsigned char)value["font-color"][0].asUInt(),
+            (unsigned char)value["font-color"][1].asUInt(),
+            (unsigned char)value["font-color"][2].asUInt(),
+            (unsigned char)value["font-color"][3].asUInt()
+        };
+        Label2 label(
+            value["key"].asString(),
+            value["font-face"].asString(),
+            value["font-point"].asInt(),
+            font_color,
+            nullptr,
+            value["visible"].asBool(),
+            { value["position"][0].asInt(), value["position"][1].asInt(), 0, 0 },
+            renderer,
+            value["text"].asString(),
+            nullptr,
+            nullptr
+        );
+        AddMenuItem(label);
     }
 }
 
