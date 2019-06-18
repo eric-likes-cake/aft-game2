@@ -16,7 +16,10 @@ class Canvas {
     
     std::map<std::string, Label2> labels;
     std::map<std::string, Label2> menu_items;
+public:
     std::string selected_menu_key;
+private:
+    int widest_menu_item_width;
     std::map<std::pair<std::string, int>, TTF_Font*> fonts;
     // this is the key matching an existing label
     std::string input_key;

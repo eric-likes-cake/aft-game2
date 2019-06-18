@@ -44,6 +44,9 @@ void Canvas::AddMenuItem(Label2 label)
     int font_size = label.GetFontSize();
     TTF_Font* font = GetFont(font_name, font_size);
     label.SetFont(font_name, font_size, font);
+    // get the widest menu item width
+    SDL_Rect rect = label.GetRect();
+    widest_menu_item_width = std::max(rect.w, widest_menu_item_width);
     menu_items[label.GetKey()] = label;
 }
 
@@ -106,7 +109,6 @@ Label2* Canvas::GetMenuItem(std::string key)
     return nullptr;
 }
 
-// this is also repeated code, needs work.
 Label2* Canvas::GetMenuItemClicked(int x, int y)
 {
     for (auto& it : menu_items) {
@@ -114,8 +116,10 @@ Label2* Canvas::GetMenuItemClicked(int x, int y)
         if (!label.GetVisible()) {
             continue;
         }
+        // use the widest w to check so that hovers/clicks within
+        // the empty space portion of a menu_item are still registered
         SDL_Rect& rect = label.GetRect();
-        if (x < rect.x || rect.x + rect.w < x) {
+        if (x < rect.x || rect.x + widest_menu_item_width < x) {
             continue;
         }
         if (y < rect.y || rect.y + rect.h < y) {
@@ -141,6 +145,10 @@ void Canvas::DeleteLabel(std::string key)
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
+    if (key == newkey) {
+        return;
+    }
+
     Label2 copy = labels[key];
 
     auto label_result = labels.find(key);
@@ -213,6 +221,7 @@ static const char *label_entry_json_format =
     "           \"font-point\": %d,\n"
     "           \"font-color\": [%d, %d, %d, %d],\n"
     "           \"position\": [%d, %d],\n"
+    "           \"visible\": %s,\n"
     "           \"text\": \"%s\"\n"
     "       },\n";
 
@@ -229,6 +238,7 @@ void Canvas::EmitJson()
             label.GetFontName().c_str(), label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
+            "true",
             label.GetText().c_str()
         );
     }
@@ -244,6 +254,7 @@ void Canvas::EmitJson()
             label.GetFontName().c_str(), label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
+            "true",
             label.GetText().c_str()
         );
     }
@@ -253,9 +264,19 @@ void Canvas::EmitJson()
 
 void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
 {
+
+    std::string errors;
     Json::Value root;
-    Json::Reader reader;
-    reader.parse(json, root);
+    Json::CharReaderBuilder builder;
+    Json::CharReader* reader = builder.newCharReader();
+    bool success = reader->parse(json.c_str(), json.c_str() + json.size(), &root, &errors);
+    delete reader;
+
+    if (!success) {
+        std::cout << "Error parsing json: " << errors << std::endl;
+        return;
+    }
+
     for(auto value : root["labels"]) {
         SDL_Color font_color = {
             (unsigned char) value["font-color"][0].asUInt(),
@@ -269,7 +290,7 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             value["font-point"].asInt(),
             font_color,
             nullptr,
-            true,
+            value["visible"].asBool(),
             {value["position"][0].asInt(), value["position"][1].asInt(), 0, 0},
             renderer,
             value["text"].asString(),
@@ -292,7 +313,7 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             value["font-point"].asInt(),
             font_color,
             nullptr,
-            true,
+            value["visible"].asBool(),
             { value["position"][0].asInt(), value["position"][1].asInt(), 0, 0 },
             renderer,
             value["text"].asString(),

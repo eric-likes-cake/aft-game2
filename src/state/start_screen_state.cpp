@@ -16,66 +16,118 @@
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
-static const int kMenuItemVerticalSpace = 5;
-static const int kTopScoresMenuGroupID = 4;
+static const char* initial_canvas = 
+    "{\n"
+    "    \"labels\": [\n"
+    "       {\n"
+    "           \"key\": \"score-1\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [425, 232],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"999\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-2\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [425, 265],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"999\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-3\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [425, 298],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"999\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-name-1\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [165, 232],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"1. <player>\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-name-2\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [165, 265],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"2. <player>\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-name-3\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [165, 298],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"3. <player>\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"top-scores-header\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [260, 186],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"Top Scores\"\n"
+    "       }\n"
+    "    ],\n"
+    "    \"menu-items\": [\n"
+    "       {\n"
+    "           \"key\": \"start-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 5],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Start a game\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"quit-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 43],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Quit\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"clear-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 81],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Clear top scores\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"engine-button\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"position\": [10, 119],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Go to Engine\"\n"
+    "       }\n"
+    "    ]\n"
+    "}\n";
 
 StartScreenState::StartScreenState(Context& context) {
     
-    SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
-    SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
-    
-    SDL_Rect menu_item_rect = {10, kMenuItemVerticalSpace, 0, 0};
-    Label start_label(1, "Start a game", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += start_label.rect.h + kMenuItemVerticalSpace;
-    Label quit_label(2, "Quit", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += quit_label.rect.h + kMenuItemVerticalSpace;
-    Label clear_label(3, "Clear top scores", white, menu_item_rect, context.renderer);
-    
-    menu_item_rect.y += clear_label.rect.h + kMenuItemVerticalSpace;
-    Label engine_label(4, "Go to Engine", white, menu_item_rect, context.renderer);
-    
-    menu_items.push_back(start_label);
-    menu_items.push_back(quit_label);
-    menu_items.push_back(clear_label);
-    menu_items.push_back(engine_label);
-    
-    selected_menu = menu_items.begin();
-    
-    std::vector<Record> top_scores = Record::GetTopScores();
-    
-    if (!top_scores.size()) {
-        return;
-    }
-    
-    Label top_scores_label(kTopScoresMenuGroupID, "Top Scores", black, {300, 200, 0, 0}, context.renderer);
-    labels.push_back(top_scores_label);
-    
-    int score_place = 1;
-    int next_y = top_scores_label.rect.y + top_scores_label.rect.h;
-    int widest_w = 0;
-    
-    std::vector<Record>::iterator it;
-    for (it = top_scores.begin(); it != top_scores.end(); it++) {
-        
-        std::string label_text = std::to_string(score_place) + ". " + it->GetName();
-        Label item(kTopScoresMenuGroupID, label_text, black, {top_scores_label.rect.x, next_y, 0, 0}, context.renderer);
-        labels.push_back(item);
-        score_place += 1;
-        next_y += 25;
-        widest_w = std::max(widest_w, item.rect.w);
-    }
-    
-    next_y = top_scores_label.rect.y + top_scores_label.rect.h;
-    for (it = top_scores.begin(); it != top_scores.end(); it++) {
-        std::string label_text = std::to_string(it->GetScore());
-        Label item(kTopScoresMenuGroupID, label_text, black, {top_scores_label.rect.x + widest_w + 50, next_y, 0, 0}, context.renderer);
-        labels.push_back(item);
-        next_y += 25;
-    }
-    
-    canvas.AddLabel(Label2("test-label", "NotoSans-Bold.ttf", 24, black, nullptr, true, {275, 175, 0, 0}, context.renderer, "Test Label2", nullptr, nullptr));
+    canvas.InitializeJson(initial_canvas, context.renderer);
+
+    InitializeScores();
 }
 void StartScreenState::Draw(Context& context) {
     
@@ -92,61 +144,92 @@ void StartScreenState::HandleInput(Context& context) {
             context.quit = true;
         }
         
-        if (event.type == SDL_KEYDOWN) {
-            switch (event.key.keysym.sym) {
-                case SDLK_UP:
-                    MenuUp();
-                    break;
-                case SDLK_DOWN:
-                    MenuDown();
-                    break;
-                case SDLK_RETURN:
-                case SDLK_RETURN2:
-                case SDLK_KP_ENTER:
-                    if (selected_menu->id == 1) {
-                        delete this;
-                        context.state = new DifficultyScreenState(context);
-                        return;
-                    }
-                    if (selected_menu->id == 2) {
-                        context.quit = true;
-                        return;
-                    }
-                    if (selected_menu->id == 3) {
-                        Record::DeleteScoresFile();
-                        auto it = labels.begin();
-                        while (it != labels.end()) {
-                            if (it->id == kTopScoresMenuGroupID) {
-                                it->Free();
-                                it = labels.erase(it);
-                            }
-                            else {
-                                it++;
-                            }
-                        }
-                        return;
-                    }
-                    if (selected_menu->id == 4) {
-                        delete this;
-                        context.state = new EngineState(context);
-                        return;
-                    }
-                    break;
-                default:
-                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
-            }
-        }
-        
         if (event.type == SDL_MOUSEMOTION) {
-            // printf("\rMouse Motion - x: %d, y: %d", event.motion.x, event.motion.y);
-            
-            Label2 *label = canvas.GetLabel("test-label");
-            if (label != nullptr) {
-                label->SetRect({event.motion.x, event.motion.y, 0 ,0});
-                std::ostringstream newtext;
-                newtext << "(" << event.motion.x << ", " << event.motion.y << ")";
-                label->SetText(newtext.str());
+            Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
+            if (menu_item != nullptr) {
+                canvas.selected_menu_key = menu_item->GetKey();
+            }
+            else {
+                canvas.selected_menu_key = "";
             }
         }
+
+        int mouse_x, mouse_y;
+        if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+            Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
+            MenuClick(menu_item, context);
+            return;
+        }
+    }
+}
+
+// this function deletes "this" so always return after calling it.
+void StartScreenState::MenuClick(Label2* menu_item, Context& context)
+{
+    if (menu_item == nullptr) {
+        return;
+    }
+    std::string key = menu_item->GetKey();
+    if (key == "start-button") {
+        delete this;
+        context.state = new DifficultyScreenState(context);
+        return;
+    }
+    if (key == "quit-button") {
+        context.quit = true;
+        return;
+    }
+    if (key == "clear-button") {
+        Record::DeleteScoresFile();
+        InitializeScores();
+        return;
+    }
+    if (key == "engine-button") {
+        delete this;
+        context.state = new EngineState(context);
+        return;
+    }
+
+    return;
+}
+
+void StartScreenState::InitializeScores()
+{
+    static std::map<int, std::string> score_name_N = {
+        {1, "score-name-1"},
+        {2, "score-name-2"},
+        {3, "score-name-3"},
+    };
+    static std::map<int, std::string> score_N = {
+        {1, "score-1"},
+        {2, "score-2"},
+        {3, "score-3"},
+    };
+    
+    std::vector<Record> top_scores = Record::GetTopScores();
+
+    // hide the labels if there are no scores
+    bool visible = top_scores.size() > 0;
+    canvas.GetLabel("top-scores-header")->SetVisible(visible);
+    
+    for (int i = 1; i <= 3; i++) {
+        canvas.GetLabel(score_name_N[i])->SetVisible(visible);
+        canvas.GetLabel(score_N[i])->SetVisible(visible);
+    }
+
+    // add each record to its place in the canvas
+    // TODO: get the widest width to make sure there's no overlapping with the actual scores
+    int score_place = 1;
+    std::vector<Record>::iterator it;
+    for (it = top_scores.begin(); it != top_scores.end(); it++) {
+
+        std::string label_text = std::to_string(score_place) + ". " + it->GetName();
+        Label2* label = canvas.GetLabel(score_name_N[score_place]);
+        label->SetText(label_text);
+        label->SetVisible(true);
+        label = canvas.GetLabel(score_N[score_place]);
+        label->SetText(std::to_string(it->GetScore()));
+        label->SetVisible(true);
+        score_place += 1;
     }
 }
