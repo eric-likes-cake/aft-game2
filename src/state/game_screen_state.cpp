@@ -1,6 +1,7 @@
 #include "SDL.h"
 #include <iostream>
 #include <string>
+#include <stdexcept>
 
 #include "game.h"
 #include "block.h"
@@ -269,6 +270,6 @@ static SDL_Color GetColor(BlockColor color) {
         case none:
             return {0, 0, 0, SDL_ALPHA_OPAQUE};
         default:
-            throw std::exception("BlockColor not found.");
+            throw std::domain_error("BlockColor not found.");
     }
 }
