@@ -131,12 +131,11 @@ StartScreenState::StartScreenState(Context& context) {
 }
 void StartScreenState::Draw(Context& context) {
     
-    State::Draw(context);
     canvas.Draw();
 }
 
 void StartScreenState::HandleInput(Context& context) {
-    
+
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         
@@ -154,8 +153,12 @@ void StartScreenState::HandleInput(Context& context) {
             }
         }
 
+        if (event.type == SDL_MOUSEBUTTONUP) {
+        }
+
         int mouse_x, mouse_y;
-        if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+        bool left_clicked = SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT);
+        if (left_clicked) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
             MenuClick(menu_item, context);
             return;

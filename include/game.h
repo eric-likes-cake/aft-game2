@@ -52,6 +52,7 @@ public:
     BlockColor GetColorAt(int x, int y);
     bool IsGameOver();
     std::string GetLevelName();
+    Level GetLevel();
 private:
     bool PlotIsValid(Plot plot);
     void PlaceBlock();

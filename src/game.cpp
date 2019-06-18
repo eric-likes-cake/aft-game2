@@ -277,6 +277,11 @@ std::string Game::GetLevelName() {
     return "oops.";
 }
 
+Level Game::GetLevel()
+{
+    return level;
+}
+
 Clock::duration Game::GetCurrentSpeed() {
     
     if (level == easy) {

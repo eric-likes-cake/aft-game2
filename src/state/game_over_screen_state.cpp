@@ -11,38 +11,69 @@
 #include "textentity/label.h"
 #include "textentity/input.h"
 
-static const int kBlockSize = 24;
-static const int kHorizontalLabelSpace = 10;
-static const int kScoreX = kBlockSize * GRID_COLUMNS + 25;
-static const int kScoreHeight = 25;
+static const char *initial_canvas = 
+    "{\n"
+    "    \"labels\": [\n"
+    "       {\n"
+    "           \"key\": \"game-over-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [250, 123],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Game Over\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name-input\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [110, 330],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"New Label2\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [50, 235],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Enter your name\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-display-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [416, 330],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"New Label2\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"score-label\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 24,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [416, 235],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Score\"\n"
+    "       }\n"
+    "    ],\n"
+    "    \"menu-items\": [\n"
+    "    ]\n"
+    "}\n";
 
 GameOverScreenState::GameOverScreenState(Context& context) {
     
-    SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
-    
-    Label label1(1, "score:", black, { kScoreX, kScoreHeight * 1, 0, 0 }, context.renderer);
-    Label label2(
-        2,
-        std::to_string(context.game.GetScore()),
-        black,
-        { kScoreX + label1.rect.w + kHorizontalLabelSpace, kScoreHeight * 1, 0, 0 },
-        context.renderer
-    );
-    Label game_over_label(3, "Game Over", black, {250, 200, 0, 0}, context.renderer);
-    labels.push_back(label1);
-    labels.push_back(label2);
-    labels.push_back(game_over_label);
-
-    selected_menu = menu_items.begin();
-    
-    canvas.AddLabel(Label2("name-entry-label", "NotoSans-Bold.ttf", 15, black, nullptr, true, {100, 300, 0, 0}, context.renderer, "Enter your name: ", nullptr, nullptr));
-    canvas.AddLabel(Label2("name-input", "NotoSans-Bold.ttf", 24, black, nullptr, true, {50, 320, 0, 0}, context.renderer, "", nullptr, nullptr));
+    canvas.InitializeJson(initial_canvas, context.renderer);
+    std::string score = std::to_string(context.game.GetScore());
+    canvas.GetLabel("score-display-label")->SetText(score);
+    canvas.GetLabel("name-input")->SetText("");
     canvas.SetInput("name-input");
 }
 
 void GameOverScreenState::Draw(Context& context) {
-    
-    State::Draw(context);
     canvas.Draw();
 }
 
@@ -57,6 +88,7 @@ void GameOverScreenState::HandleInput(Context& context) {
             context.quit = true;
         }
         
+        // handles input
         canvas.HandleEvent(event);
         
         if (event.type == SDL_KEYDOWN) {

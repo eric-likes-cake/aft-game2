@@ -13,6 +13,7 @@
 #include "state/context.h"
 #include "state/state.h"
 #include "state/engine_state.h"
+#include "state/start_screen_state.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"
@@ -20,6 +21,15 @@
 static const char *initial_labels = 
     "{\n"
     "    \"labels\": [\n"
+    "       {\n"
+    "           \"key\": \"BackButton\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 12,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [245, 1],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Back\"\n"
+    "       },\n"
     "       {\n"
     "           \"key\": \"EmitJsonButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
@@ -161,7 +171,6 @@ void EngineState::Draw(Context& context)
         SDL_RenderFillRect(context.renderer, &buttons);
     }
     
-    State::Draw(context);
     workspace.Draw();
     
     if (engine_buttons_visible) {
@@ -216,6 +225,11 @@ void EngineState::HandleInput(Context& context)
                 }
                 else if (clicked_tool != nullptr && clicked_tool->GetKey() == "AddMenuItemButton") {
                     NewMenuItem(context);
+                }
+                else if (clicked_tool != nullptr && clicked_tool->GetKey() == "BackButton") {
+                    delete this;
+                    context.state = new StartScreenState(context);
+                    return;
                 }
             }
         }
