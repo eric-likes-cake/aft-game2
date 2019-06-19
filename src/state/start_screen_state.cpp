@@ -216,8 +216,8 @@ void StartScreenState::InitializeScores()
     canvas.GetLabel("top-scores-header")->SetVisible(visible);
     
     for (int i = 1; i <= 3; i++) {
-        canvas.GetLabel(score_name_N[i])->SetVisible(visible);
-        canvas.GetLabel(score_N[i])->SetVisible(visible);
+        canvas.GetLabel(score_name_N[i])->SetVisible(false);
+        canvas.GetLabel(score_N[i])->SetVisible(false);
     }
 
     // add each record to its place in the canvas
