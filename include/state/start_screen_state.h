@@ -9,13 +9,13 @@
 #ifndef START_SCREEN_STATE_DEFINED
 #define START_SCREEN_STATE_DEFINED
 
-class StartScreenState : public State {
+class StartScreenState final : public State {
 public:
     StartScreenState(Context& context);
-    void Draw(Context& context);
-    void HandleInput(Context& context);
+    void Draw();
+    void HandleInput();
 private:
-    void MenuClick(Label2*, Context& context);
+    void MenuClick(Label2*);
     void InitializeScores();
 };
 

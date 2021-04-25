@@ -5,10 +5,8 @@
 #include "SDL.h"
 
 #include "state/context.h"
-#include "state/state.h"
+#include "state/state_changer.h"
 #include "state/difficulty_screen_state.h"
-#include "state/start_screen_state.h"
-#include "state/game_screen_state.h"
 #include "game.h"
 
 static const char* initial_canvas =
@@ -54,17 +52,17 @@ static const char* initial_canvas =
     "    ]\n"
     "}\n";
 
-DifficultyScreenState::DifficultyScreenState(Context& context)
+DifficultyScreenState::DifficultyScreenState(Context& context) : State(context)
 {
     canvas.InitializeJson(initial_canvas, context.renderer);
 }
 
-void DifficultyScreenState::Draw(Context& context) {
+void DifficultyScreenState::Draw() {
     
     canvas.Draw();
 }
 
-void DifficultyScreenState::HandleInput(Context& context) {
+void DifficultyScreenState::HandleInput() {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -86,14 +84,14 @@ void DifficultyScreenState::HandleInput(Context& context) {
         int mouse_x, mouse_y;
         if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item, context);
+            MenuClick(menu_item);
             return;
         }
     }
 }
 
 // this function deletes "this" so always return after calling it.
-void DifficultyScreenState::MenuClick(Label2* menu_item, Context& context)
+void DifficultyScreenState::MenuClick(Label2* menu_item)
 {
     if (menu_item == nullptr) {
         return;
@@ -111,12 +109,11 @@ void DifficultyScreenState::MenuClick(Label2* menu_item, Context& context)
         context.game.level = hard;
     }
     else if (key == "back-button") {
-        delete this;
-        context.state = new StartScreenState(context);
+        //context.game.level = harder;
+        StateChanger::RequestStateChange("StartScreen", context);
         return;
     }
 
-    delete this;
-    context.state = new GameScreenState(context);
+    StateChanger::RequestStateChange("GameScreen", context);
     context.game.StartGame();
 }

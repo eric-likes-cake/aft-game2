@@ -8,6 +8,7 @@
 
 // forward declarations for context to use state
 class State;
+class StateChanger;
 class StartScreenState;
 class DifficultyScreenState;
 class GameScreenState;
@@ -28,10 +29,11 @@ public:
     static const int kScreenHeight;
 
 public:
-    Context(Game& game, bool quit);
+    Context(Game& game);
     bool IsQuitted();
     void Action();
     friend class State;
+    friend class StateChanger;
     friend class StartScreenState;
     friend class DifficultyScreenState;
     friend class GameScreenState;

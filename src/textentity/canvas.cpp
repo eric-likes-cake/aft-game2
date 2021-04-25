@@ -194,13 +194,13 @@ void Canvas::Draw()
 
         if (selected_menu_key == it.first) {
             if (SDL_SetRenderDrawColor(label.GetRenderer(), 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
-                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
                 return;
             }
         }
         else {
             if (SDL_SetRenderDrawColor(label.GetRenderer(), 150, 150, 150, SDL_ALPHA_OPAQUE) != 0) {
-                std::cerr << "Error setting draw color in State::Draw(Context& context): " << SDL_GetError() << std::endl;
+                std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
                 return;
             }
         }

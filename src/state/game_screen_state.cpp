@@ -7,10 +7,8 @@
 #include "block.h"
 
 #include "state/context.h"
-#include "state/state.h"
+#include "state/state_changer.h"
 #include "state/game_screen_state.h"
-#include "state/paused_game_screen_state.h"
-#include "state/game_over_screen_state.h"
 
 static const char *initial_canvas = 
     "{\n"
@@ -114,8 +112,8 @@ static const int kBlockBorderWidth = 2;
 
 static SDL_Color GetColor(BlockColor);
 
-GameScreenState::GameScreenState(Context& context) {
-    
+GameScreenState::GameScreenState(Context& context) : State(context)
+{
     canvas.InitializeJson(initial_canvas, context.renderer);
 
     current_score = context.game.GetScore();
@@ -137,7 +135,7 @@ GameScreenState::GameScreenState(Context& context) {
     game_board_rect = {0, 0, kBlockSize * GRID_COLUMNS, kBlockSize * GRID_ROWS};
 }
 
-void GameScreenState::Draw(Context& context) {
+void GameScreenState::Draw() {
     
     canvas.Draw();
 
@@ -190,8 +188,7 @@ void GameScreenState::Draw(Context& context) {
     }
     
     if (context.game.IsGameOver()) {
-        delete this;
-        context.state = new GameOverScreenState(context);
+        StateChanger::RequestStateChange("GameOverScreen", context);
         return;
     }
     
@@ -208,7 +205,7 @@ void GameScreenState::Draw(Context& context) {
     }
 }
 
-void GameScreenState::HandleInput(Context& context) {
+void GameScreenState::HandleInput() {
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -232,8 +229,7 @@ void GameScreenState::HandleInput(Context& context) {
                     context.game.TranslateBlock(right);
                     break;
                 case SDLK_p:
-                    delete this;
-                    context.state = new PausedGameScreenState(context);
+                    StateChanger::RequestStateChange("PauseScreen", context);
                     break;
                 case SDLK_q:
                     context.quit = true;

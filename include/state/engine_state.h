@@ -6,7 +6,7 @@
 #ifndef ENGINE_STATE_DEFINED
 #define ENGINE_STATE_DEFINED
 
-class EngineState : public State {
+class EngineState final : public State {
     bool engine_buttons_visible;
     // this canvas is where the tool will place new labels and generate json from
     Canvas workspace;
@@ -22,15 +22,15 @@ class EngineState : public State {
 
 public:
     EngineState(Context& context);
-    void Draw(Context& context);
-    void HandleInput(Context& context);
+    void Draw();
+    void HandleInput();
 
 private:
-    void NewLabel(Context& context);
-    void EditLabel(Context& context, std::string label_key);
-    void ApplyLabelChange(SDL_Event event, Context& context);
-    void NewMenuItem(Context& context);
-    void EditMenuItem(Context& context, std::string label_key);
+    void NewLabel();
+    void EditLabel(std::string label_key);
+    void ApplyLabelChange(SDL_Event event);
+    void NewMenuItem();
+    void EditMenuItem(std::string label_key);
 };
 
 #endif

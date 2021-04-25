@@ -2,10 +2,8 @@
 #include "SDL.h"
 
 #include "state/context.h"
-#include "state/state.h"
+#include "state/state_changer.h"
 #include "state/paused_game_screen_state.h"
-#include "state/game_screen_state.h"
-#include "state/start_screen_state.h"
 
 static const char* initial_canvas =
 "{\n"
@@ -41,16 +39,17 @@ static const char* initial_canvas =
 "    ]\n"
 "}\n";
 
-PausedGameScreenState::PausedGameScreenState(Context& context) {
+PausedGameScreenState::PausedGameScreenState(Context& context) : State(context)
+{
     canvas.InitializeJson(initial_canvas, context.renderer);
 }
 
-void PausedGameScreenState::Draw(Context& context) {
+void PausedGameScreenState::Draw() {
     
     canvas.Draw();
 }
 
-void PausedGameScreenState::HandleInput(Context& context) {
+void PausedGameScreenState::HandleInput() {
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -72,14 +71,14 @@ void PausedGameScreenState::HandleInput(Context& context) {
         int mouse_x, mouse_y;
         if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item, context);
+            MenuClick(menu_item);
             return;
         }
     }
 }
 
 // this function deletes "this" so always return after calling it.
-void PausedGameScreenState::MenuClick(Label2* menu_item, Context& context)
+void PausedGameScreenState::MenuClick(Label2* menu_item)
 {
     if (menu_item == nullptr) {
         return;
@@ -88,14 +87,12 @@ void PausedGameScreenState::MenuClick(Label2* menu_item, Context& context)
     std::string key = menu_item->GetKey();
 
     if (key == "continue-button") {
-        delete this;
-        context.state = new GameScreenState(context);
+        StateChanger::RequestStateChange("GameScreen", context);
         return;
     }
 
     if (key == "start-screen-button") {
-        delete this;
-        context.state = new StartScreenState(context);
+        StateChanger::RequestStateChange("StartScreen", context);
         return;
     }
  

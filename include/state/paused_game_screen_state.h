@@ -4,13 +4,13 @@
 #ifndef PAUSED_GAME_SCREEN_STATE_DEFINED
 #define PAUSED_GAME_SCREEN_STATE_DEFINED
 
-class PausedGameScreenState : public State {
+class PausedGameScreenState final : public State {
 public:
     PausedGameScreenState(Context& context);
-    void Draw(Context& context);
-    void HandleInput(Context& context);
+    void Draw();
+    void HandleInput();
 private:
-    void MenuClick(Label2*, Context& context);
+    void MenuClick(Label2*);
 };
 
 #endif

@@ -24,7 +24,7 @@
 int main(int argc, char* argv[]) {
 
     Game game;
-    Context context(game, false);
+    Context context(game);
 
     while (!context.IsQuitted()) {
         context.Action();

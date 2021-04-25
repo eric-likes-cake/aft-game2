@@ -6,14 +6,16 @@
 
 #include "state/context.h"
 #include "state/state.h"
-#include "state/start_screen_state.h"
+#include "state/state_changer.h"
 #include "record.h"
 
 const int Context::kScreenWidth  = 640;
 const int Context::kScreenHeight = 480;
 
-Context::Context(Game& game, bool quit) : game(game), quit(quit)
+Context::Context(Game& game) : game(game)
 {
+    quit = false;
+
     if (SDL_WasInit(SDL_INIT_EVERYTHING) != SDL_INIT_EVERYTHING) {
         if (SDL_Init(SDL_INIT_EVERYTHING) != 0) {
             std::cerr << "Error starting SDL in Context constructor: " << SDL_GetError() << std::endl;
@@ -56,7 +58,7 @@ Context::Context(Game& game, bool quit) : game(game), quit(quit)
     
     SDL_RenderPresent(renderer);
 
-    state = new StartScreenState(*this);
+    StateChanger::RequestStateChange("StartScreen", *this);
 };
 
 bool Context::IsQuitted() {
@@ -76,8 +78,8 @@ void Context::Action() {
     
     SDL_RenderClear(renderer);
     
-    state->Draw(*this);
-    state->HandleInput(*this);
+    state->Draw();
+    state->HandleInput();
     
     SDL_RenderPresent(renderer);
 }

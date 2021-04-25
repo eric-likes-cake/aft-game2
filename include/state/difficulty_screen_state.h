@@ -4,13 +4,13 @@
 #ifndef DIFFICULTY_SCREEN_STATE_DEFINED
 #define DIFFICULTY_SCREEN_STATE_DEFINED
 
-class DifficultyScreenState : public State {
+class DifficultyScreenState final : public State {
 public:
     DifficultyScreenState(Context& context);
-    void Draw(Context& context);
-    void HandleInput(Context& context);
+    void Draw();
+    void HandleInput();
 private:
-    void MenuClick(Label2*, Context& context);
+    void MenuClick(Label2*);
 };
 
 #endif

@@ -7,19 +7,19 @@
 
 #include "textentity/canvas.h"
 #include "game.h"
+#include "state/context.h"
 
 #ifndef STATE_H_INCLUDED
 #define STATE_H_INCLUDED
 
-// forward declaration for state to use context
-class Context;
-
 class State {
 protected:
+    Context& context;
     Canvas canvas;
 public:
-    virtual void Draw(Context& context) = 0;
-    virtual void HandleInput(Context& context) = 0;
+    State(Context& context);
+    virtual void Draw() = 0;
+    virtual void HandleInput() = 0;
 };
 
 #endif

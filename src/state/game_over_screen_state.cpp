@@ -3,9 +3,8 @@
 #include "SDL.h"
 
 #include "state/context.h"
-#include "state/state.h"
+#include "state/state_changer.h"
 #include "state/game_over_screen_state.h"
-#include "state/start_screen_state.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"
@@ -64,7 +63,8 @@ static const char *initial_canvas =
     "    ]\n"
     "}\n";
 
-GameOverScreenState::GameOverScreenState(Context& context) {
+GameOverScreenState::GameOverScreenState(Context& context) : State(context)
+{
     
     canvas.InitializeJson(initial_canvas, context.renderer);
     std::string score = std::to_string(context.game.GetScore());
@@ -73,11 +73,11 @@ GameOverScreenState::GameOverScreenState(Context& context) {
     canvas.SetInput("name-input");
 }
 
-void GameOverScreenState::Draw(Context& context) {
+void GameOverScreenState::Draw() {
     canvas.Draw();
 }
 
-void GameOverScreenState::HandleInput(Context& context) {
+void GameOverScreenState::HandleInput() {
     
     Label2 *label;
     
@@ -104,8 +104,7 @@ void GameOverScreenState::HandleInput(Context& context) {
                         if (your_score.IsValid()) {
                             your_score.Save();
                         }
-                        delete this;
-                        context.state = new StartScreenState(context);
+                        StateChanger::RequestStateChange("StartScreen", context);
                         return;
                     }
                     break;

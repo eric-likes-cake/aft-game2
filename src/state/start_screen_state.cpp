@@ -7,10 +7,8 @@
 #include "SDL.h"
 
 #include "state/context.h"
-#include "state/state.h"
+#include "state/state_changer.h"
 #include "state/start_screen_state.h"
-#include "state/difficulty_screen_state.h"
-#include "state/engine_state.h"
 #include "record.h"
 
 #include "textentity/canvas.h"
@@ -123,18 +121,18 @@ static const char* initial_canvas =
     "    ]\n"
     "}\n";
 
-StartScreenState::StartScreenState(Context& context) {
-    
+StartScreenState::StartScreenState(Context& context) : State(context)
+{
     canvas.InitializeJson(initial_canvas, context.renderer);
-
     InitializeScores();
 }
-void StartScreenState::Draw(Context& context) {
+
+void StartScreenState::Draw() {
     
     canvas.Draw();
 }
 
-void StartScreenState::HandleInput(Context& context) {
+void StartScreenState::HandleInput() {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
@@ -160,22 +158,20 @@ void StartScreenState::HandleInput(Context& context) {
         bool left_clicked = SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT);
         if (left_clicked) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item, context);
+            MenuClick(menu_item);
             return;
         }
     }
 }
 
-// this function deletes "this" so always return after calling it.
-void StartScreenState::MenuClick(Label2* menu_item, Context& context)
+void StartScreenState::MenuClick(Label2* menu_item)
 {
     if (menu_item == nullptr) {
         return;
     }
     std::string key = menu_item->GetKey();
     if (key == "start-button") {
-        delete this;
-        context.state = new DifficultyScreenState(context);
+        StateChanger::RequestStateChange("DifficultyScreen", context);
         return;
     }
     if (key == "quit-button") {
@@ -188,8 +184,7 @@ void StartScreenState::MenuClick(Label2* menu_item, Context& context)
         return;
     }
     if (key == "engine-button") {
-        delete this;
-        context.state = new EngineState(context);
+        StateChanger::RequestStateChange("EngineScreen", context);
         return;
     }
 
