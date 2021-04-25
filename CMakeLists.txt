@@ -1,19 +1,16 @@
 cmake_minimum_required(VERSION 3.10)
 project(aft-game2)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${CMAKE_SOURCE_DIR}/cmake/sdl2")
-
-find_package(SDL2 REQUIRED)
-find_package(SDL2_ttf REQUIRED)
-
 include_directories(
+    /usr/local/include/SDL2
+    /usr/local/include/SDL2/SDL2
+    /usr/local/include/SDL2_ttf
     include
     include/state
 )
 
 add_executable(
     aft-game2
-    WIN32
     src/jsoncpp.cpp
     src/textentity/canvas.cpp
     src/textentity/input.cpp
@@ -32,5 +29,8 @@ add_executable(
     src/main.cpp
 )
 
-target_link_libraries(aft-game2 SDL2::Main)
-target_link_libraries(aft-game2 SDL2::TTF)
+set_property(TARGET aft-game2 PROPERTY CXX_STANDARD 17)
+
+find_library(SDL_LIB SDL2 PATHS /usr/local/lib/SDL2 REQUIRED)
+find_library(SDL_TTF_LIB SDL2_ttf PATHS /usr/local/lib/SDL2_ttf REQUIRED)
+target_link_libraries(aft-game2 ${SDL_LIB} ${SDL_TTF_LIB})
