@@ -22,6 +22,14 @@ Game::Game() {
 
 void Game::StartGame() {
     
+    for (int x = 0; x < GRID_COLUMNS; x++) {
+        for (int y = 0; y < GRID_ROWS; y++) {
+            grid[x][y] = none;
+        }
+    }
+    score = 0;
+    game_over = false;
+
     current_block = Block::GetNextBlock();
     next_block = Block::GetNextBlock();
     tick_start = Clock::now();

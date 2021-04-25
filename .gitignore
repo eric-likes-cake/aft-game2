@@ -2,3 +2,5 @@ build/
 .vs/
 *.o
 .DS_Store
+.vscode
+aft-game2-scores
