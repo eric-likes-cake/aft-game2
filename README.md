@@ -24,8 +24,6 @@ make
 ### Windows
 
 1. Download the development libraries for SDL2 and SDL2_ttf.
-https://www.libsdl.org/release/SDL2-devel-2.0.9-VC.zip
-https://www.libsdl.org/projects/SDL_ttf/release/SDL2_ttf-devel-2.0.15-VC.zip
 2. Unzip them into C:\cpp-libraries or add your location to `build\CMakeLists-windows.txt`. The directory structure should look something like this:
 ```
 C:\CPP-LIBRARIES
@@ -41,7 +39,7 @@ C:\CPP-LIBRARIES
         ├───x64
         └───x86
 ```
-3. Copy needed DLLs and lib files into the appropriate named folders.
+3. Copy needed .dll and .lib files into the appropriate named folders in the repository root.
 4. Double click the `autobuild-windows-vc.bat` file, (or run it from your desired build location). This should create a solution you can open in visual studio, as well as build the program so you can run it.
 
 ### macOS
