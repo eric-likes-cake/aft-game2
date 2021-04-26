@@ -7,7 +7,8 @@
 
 #include "SDL.h"
 #include "game.h"
-#include "state/context.h"
+#include "state/state.h"
+#include "state/state_changer.h"
 
 /*
     Why main must have argc and argv.
@@ -23,11 +24,11 @@
 
 int main(int argc, char* argv[]) {
 
-    Game game;
-    Context context(game);
+    StateChanger::ChangeState("StartScreen");
 
-    while (!context.IsQuitted()) {
-        context.Action();
+    while (!State::state->IsQuitted()) {
+        State::state->HandleInput();
+        State::state->Draw();
         std::this_thread::sleep_for(std::chrono::milliseconds(1000/60));
     }
 

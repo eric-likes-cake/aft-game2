@@ -1,4 +1,3 @@
-#include "state/context.h"
 #include "state/state.h"
 
 #ifndef DIFFICULTY_SCREEN_STATE_DEFINED
@@ -6,9 +5,10 @@
 
 class DifficultyScreenState final : public State {
 public:
-    DifficultyScreenState(Context& context);
+    DifficultyScreenState();
     void Draw();
     void HandleInput();
+    void DeleteThis();
 private:
     void MenuClick(Label2*);
 };

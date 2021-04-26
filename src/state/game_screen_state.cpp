@@ -5,8 +5,7 @@
 
 #include "game.h"
 #include "block.h"
-
-#include "state/context.h"
+#include "record.h"
 #include "state/state_changer.h"
 #include "state/game_screen_state.h"
 
@@ -112,14 +111,14 @@ static const int kBlockBorderWidth = 2;
 
 static SDL_Color GetColor(BlockColor);
 
-GameScreenState::GameScreenState(Context& context) : State(context)
+GameScreenState::GameScreenState()
 {
-    canvas.InitializeJson(initial_canvas, context.renderer);
+    canvas.InitializeJson(initial_canvas, renderer);
 
-    current_score = context.game.GetScore();
-    current_level = context.game.GetLevel();
+    current_score = game.GetScore();
+    current_level = game.GetLevel();
     canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
-    canvas.GetLabel("level-display")->SetText(context.game.GetLevelName());
+    canvas.GetLabel("level-display")->SetText(game.GetLevelName());
 
     std::vector<Record> top_scores = Record::GetTopScores();
     
@@ -135,12 +134,14 @@ GameScreenState::GameScreenState(Context& context) : State(context)
     game_board_rect = {0, 0, kBlockSize * GRID_COLUMNS, kBlockSize * GRID_ROWS};
 }
 
-void GameScreenState::Draw() {
+void GameScreenState::Draw()
+{
+    State::Clear();
     
     canvas.Draw();
 
-    SDL_SetRenderDrawColor(context.renderer, 0, 0, 0, 255);
-    SDL_RenderFillRect(context.renderer, &game_board_rect);
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderFillRect(renderer, &game_board_rect);
     
     // game grid coordinates
     int x, y;
@@ -148,12 +149,12 @@ void GameScreenState::Draw() {
     // a segment of a tetromino
     SDL_Rect block_rect;
 
-    context.game.Tick();
+    game.Tick();
     
     for (x = 0; x < GRID_COLUMNS; x++) {
         for (y = 0; y < GRID_ROWS; y++) {
             
-            BlockColor color = context.game.GetColorAt(x, y);
+            BlockColor color = game.GetColorAt(x, y);
             SDL_Color sdlcolor = GetColor(color);
             
             if (color != none) {
@@ -164,15 +165,15 @@ void GameScreenState::Draw() {
                     kBlockSize,
                     kBlockSize
                 };
-                SDL_SetRenderDrawColor(context.renderer, sdlcolor.r, sdlcolor.g, sdlcolor.b, sdlcolor.a);
-                SDL_RenderFillRect(context.renderer, &block_rect);
-                SDL_SetRenderDrawColor(context.renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-                SDL_RenderDrawRect(context.renderer, &block_rect);
+                SDL_SetRenderDrawColor(renderer, sdlcolor.r, sdlcolor.g, sdlcolor.b, sdlcolor.a);
+                SDL_RenderFillRect(renderer, &block_rect);
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+                SDL_RenderDrawRect(renderer, &block_rect);
             }
         }
     }
     
-    Block next_block = context.game.GetNextBlock();
+    Block next_block = game.GetNextBlock();
     SDL_Color sdlcolor = GetColor(next_block.color);
 
     for (auto it: next_block.plot) {
@@ -181,28 +182,30 @@ void GameScreenState::Draw() {
         double y = next_block_position.y + game_board_rect.y + game_board_rect.h - (it.y + 1) * kBlockSize;
 
         block_rect = { (int) x, (int) y, kBlockSize, kBlockSize };
-        SDL_SetRenderDrawColor(context.renderer, sdlcolor.r, sdlcolor.g, sdlcolor.b, sdlcolor.a);
-        SDL_RenderFillRect(context.renderer, &block_rect);
-        SDL_SetRenderDrawColor(context.renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-        SDL_RenderDrawRect(context.renderer, &block_rect);
+        SDL_SetRenderDrawColor(renderer, sdlcolor.r, sdlcolor.g, sdlcolor.b, sdlcolor.a);
+        SDL_RenderFillRect(renderer, &block_rect);
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_RenderDrawRect(renderer, &block_rect);
     }
     
-    if (context.game.IsGameOver()) {
-        StateChanger::RequestStateChange("GameOverScreen", context);
+    if (game.IsGameOver()) {
+        StateChanger::ChangeState("GameOverScreen");
         return;
     }
     
     // check if the level or the score need updating
     
-    if (current_score != context.game.GetScore()) {
-        current_score = context.game.GetScore();
+    if (current_score != game.GetScore()) {
+        current_score = game.GetScore();
         canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
     }
 
-    if (current_level != context.game.GetLevel()) {
-        current_level = context.game.GetLevel();
-        canvas.GetLabel("level-display")->SetText(context.game.GetLevelName());
+    if (current_level != game.GetLevel()) {
+        current_level = game.GetLevel();
+        canvas.GetLabel("level-display")->SetText(game.GetLevelName());
     }
+
+    SDL_RenderPresent(renderer);
 }
 
 void GameScreenState::HandleInput() {
@@ -211,34 +214,39 @@ void GameScreenState::HandleInput() {
     while (SDL_PollEvent(&event)) {
         
         if (event.type == SDL_QUIT) {
-            context.quit = true;
+            quit = true;
         }
         
         if (event.type == SDL_KEYDOWN) {
             switch (event.key.keysym.sym) {
                 case SDLK_UP:
-                    context.game.RotateBlock();
+                    game.RotateBlock();
                     break;
                 case SDLK_DOWN:
-                    context.game.TranslateBlock(down);
+                    game.TranslateBlock(down);
                     break;
                 case SDLK_LEFT:
-                    context.game.TranslateBlock(left);
+                    game.TranslateBlock(left);
                     break;
                 case SDLK_RIGHT:
-                    context.game.TranslateBlock(right);
+                    game.TranslateBlock(right);
                     break;
                 case SDLK_p:
-                    StateChanger::RequestStateChange("PauseScreen", context);
+                    StateChanger::ChangeState("PauseScreen");
                     break;
                 case SDLK_q:
-                    context.quit = true;
+                    quit = true;
                     break;
                 default:
                     std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
             }
         }
     }
+}
+
+void GameScreenState::DeleteThis()
+{
+    delete this;
 }
 
 static SDL_Color GetColor(BlockColor color) {

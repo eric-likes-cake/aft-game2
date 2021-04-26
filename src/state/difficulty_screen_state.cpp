@@ -4,7 +4,7 @@
 
 #include "SDL.h"
 
-#include "state/context.h"
+#include "state/state.h"
 #include "state/state_changer.h"
 #include "state/difficulty_screen_state.h"
 #include "game.h"
@@ -52,14 +52,15 @@ static const char* initial_canvas =
     "    ]\n"
     "}\n";
 
-DifficultyScreenState::DifficultyScreenState(Context& context) : State(context)
+DifficultyScreenState::DifficultyScreenState()
 {
-    canvas.InitializeJson(initial_canvas, context.renderer);
+    canvas.InitializeJson(initial_canvas, renderer);
 }
 
 void DifficultyScreenState::Draw() {
-    
+    State::Clear();
     canvas.Draw();
+    SDL_RenderPresent(renderer);
 }
 
 void DifficultyScreenState::HandleInput() {
@@ -68,7 +69,7 @@ void DifficultyScreenState::HandleInput() {
     while (SDL_PollEvent(&event)) {
 
         if (event.type == SDL_QUIT) {
-            context.quit = true;
+            quit = true;
         }
 
         if (event.type == SDL_MOUSEMOTION) {
@@ -90,6 +91,12 @@ void DifficultyScreenState::HandleInput() {
     }
 }
 
+void DifficultyScreenState::DeleteThis()
+{
+    delete this;
+}
+
+
 // this function deletes "this" so always return after calling it.
 void DifficultyScreenState::MenuClick(Label2* menu_item)
 {
@@ -100,20 +107,20 @@ void DifficultyScreenState::MenuClick(Label2* menu_item)
     std::string key = menu_item->GetKey();
 
     if (key == "easy-button") {
-        context.game.level = easy;
+        game.level = easy;
     }
     else if (key == "medium-button") {
-        context.game.level = medium;
+        game.level = medium;
     }
     else if (key == "hard-button") {
-        context.game.level = hard;
+        game.level = hard;
     }
     else if (key == "back-button") {
-        //context.game.level = harder;
-        StateChanger::RequestStateChange("StartScreen", context);
+        //game.level = harder;
+        StateChanger::ChangeState("StartScreen");
         return;
     }
 
-    StateChanger::RequestStateChange("GameScreen", context);
-    context.game.StartGame();
+    StateChanger::ChangeState("GameScreen");
+    game.StartGame();
 }

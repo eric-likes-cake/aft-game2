@@ -1,6 +1,5 @@
 #include "SDL.h"
 
-#include "state/context.h"
 #include "state/state.h"
 #include "game.h"
 
@@ -13,9 +12,10 @@ class GameScreenState final : public State {
     Level current_level;
     SDL_Rect next_block_position;
 public:
-    GameScreenState(Context& context);
+    GameScreenState();
     void Draw();
     void HandleInput();
+    void DeleteThis();
 };
 
 #endif

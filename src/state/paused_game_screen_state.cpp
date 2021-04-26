@@ -1,7 +1,6 @@
 #include <iostream>
 #include "SDL.h"
 
-#include "state/context.h"
 #include "state/state_changer.h"
 #include "state/paused_game_screen_state.h"
 
@@ -39,14 +38,16 @@ static const char* initial_canvas =
 "    ]\n"
 "}\n";
 
-PausedGameScreenState::PausedGameScreenState(Context& context) : State(context)
+PausedGameScreenState::PausedGameScreenState()
 {
-    canvas.InitializeJson(initial_canvas, context.renderer);
+    canvas.InitializeJson(initial_canvas, State::renderer);
 }
 
-void PausedGameScreenState::Draw() {
-    
+void PausedGameScreenState::Draw()
+{
+    State::Clear();
     canvas.Draw();
+    SDL_RenderPresent(renderer);
 }
 
 void PausedGameScreenState::HandleInput() {
@@ -55,7 +56,7 @@ void PausedGameScreenState::HandleInput() {
     while (SDL_PollEvent(&event)) {
 
         if (event.type == SDL_QUIT) {
-            context.quit = true;
+            State::quit = true;
         }
 
         if (event.type == SDL_MOUSEMOTION) {
@@ -87,15 +88,20 @@ void PausedGameScreenState::MenuClick(Label2* menu_item)
     std::string key = menu_item->GetKey();
 
     if (key == "continue-button") {
-        StateChanger::RequestStateChange("GameScreen", context);
+        StateChanger::ChangeState("GameScreen");
         return;
     }
 
     if (key == "start-screen-button") {
-        StateChanger::RequestStateChange("StartScreen", context);
+        StateChanger::ChangeState("StartScreen");
         return;
     }
  
-    context.quit = true;
+    State::quit = true;
     return;
+}
+
+void PausedGameScreenState::DeleteThis()
+{
+    delete this;
 }

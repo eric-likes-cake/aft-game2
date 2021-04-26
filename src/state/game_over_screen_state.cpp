@@ -2,7 +2,7 @@
 
 #include "SDL.h"
 
-#include "state/context.h"
+#include "record.h"
 #include "state/state_changer.h"
 #include "state/game_over_screen_state.h"
 
@@ -63,18 +63,19 @@ static const char *initial_canvas =
     "    ]\n"
     "}\n";
 
-GameOverScreenState::GameOverScreenState(Context& context) : State(context)
+GameOverScreenState::GameOverScreenState()
 {
-    
-    canvas.InitializeJson(initial_canvas, context.renderer);
-    std::string score = std::to_string(context.game.GetScore());
+    canvas.InitializeJson(initial_canvas, renderer);
+    std::string score = std::to_string(game.GetScore());
     canvas.GetLabel("score-display-label")->SetText(score);
     canvas.GetLabel("name-input")->SetText("");
     canvas.SetInput("name-input");
 }
 
 void GameOverScreenState::Draw() {
+    State::Clear();
     canvas.Draw();
+    SDL_RenderPresent(renderer);
 }
 
 void GameOverScreenState::HandleInput() {
@@ -85,7 +86,7 @@ void GameOverScreenState::HandleInput() {
     while (SDL_PollEvent(&event)) {
         
         if (event.type == SDL_QUIT) {
-            context.quit = true;
+            quit = true;
         }
         
         // handles input
@@ -100,11 +101,11 @@ void GameOverScreenState::HandleInput() {
                     label = canvas.GetLabel("name-input");
                     if (label != nullptr) {
                         std::string name = label->GetText();
-                        Record your_score(name, context.game.GetScore());
+                        Record your_score(name, game.GetScore());
                         if (your_score.IsValid()) {
                             your_score.Save();
                         }
-                        StateChanger::RequestStateChange("StartScreen", context);
+                        StateChanger::ChangeState("StartScreen");
                         return;
                     }
                     break;
@@ -113,4 +114,9 @@ void GameOverScreenState::HandleInput() {
             }
         }
     }
+}
+
+void GameOverScreenState::DeleteThis()
+{
+    delete this;
 }

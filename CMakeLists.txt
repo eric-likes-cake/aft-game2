@@ -21,7 +21,6 @@ add_executable(
     src/state/game_screen_state.cpp
     src/state/paused_game_screen_state.cpp
     src/state/game_over_screen_state.cpp
-    src/state/context.cpp
     src/state/state.cpp
     src/state/state_changer.cpp
     src/game.cpp

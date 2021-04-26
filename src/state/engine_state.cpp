@@ -10,7 +10,6 @@
 #include "SDL.h"
 #include "SDL_ttf.h"
 
-#include "state/context.h"
 #include "state/state_changer.h"
 #include "state/engine_state.h"
 
@@ -154,20 +153,22 @@ static std::map<std::string, std::string> edit_form_next_step_map = {
     {"font-point-input", "font-point-input"},
 };
 
-EngineState::EngineState(Context& context) : State(context)
+EngineState::EngineState()
 {
     engine_buttons_visible = true;
-    canvas.InitializeJson(initial_labels, context.renderer);
-    label_form.InitializeJson(label_form_json, context.renderer);
+    canvas.InitializeJson(initial_labels, renderer);
+    label_form.InitializeJson(label_form_json, renderer);
     dragged_label = nullptr;
 }
 
 void EngineState::Draw()
 {
+    State::Clear();
+
     if (engine_buttons_visible) {
-        SDL_Rect buttons = {0, 0, Context::kScreenWidth, 20};
-        SDL_SetRenderDrawColor(context.renderer, 226, 226, 226, 255);
-        SDL_RenderFillRect(context.renderer, &buttons);
+        SDL_Rect buttons = {0, 0, kScreenWidth, 20};
+        SDL_SetRenderDrawColor(renderer, 226, 226, 226, 255);
+        SDL_RenderFillRect(renderer, &buttons);
     }
     
     workspace.Draw();
@@ -179,6 +180,8 @@ void EngineState::Draw()
     if (engine_buttons_visible && is_edit_label_mode) {
         label_form.Draw();
     }
+
+    SDL_RenderPresent(renderer);
 }
 
 void EngineState::HandleInput()
@@ -226,7 +229,7 @@ void EngineState::HandleInput()
                     NewMenuItem();
                 }
                 else if (clicked_tool != nullptr && clicked_tool->GetKey() == "BackButton") {
-                    StateChanger::RequestStateChange("StartScreen", context);
+                    StateChanger::ChangeState("StartScreen");
                     return;
                 }
             }
@@ -239,7 +242,7 @@ void EngineState::HandleInput()
         
         switch (event.type) {
             case SDL_QUIT:
-                context.quit = true;
+                quit = true;
                 break;
             case SDL_KEYDOWN:
                 // control key shortcuts
@@ -310,6 +313,11 @@ void EngineState::HandleInput()
     }
 }
 
+void EngineState::DeleteThis()
+{
+    delete this;
+}
+
 void EngineState::NewLabel()
 {
     static int next_id = 1;
@@ -317,7 +325,7 @@ void EngineState::NewLabel()
     std::ostringstream sstream;
     sstream << "new-label-" << std::to_string(next_id++);
     std::string label_key = sstream.str();
-    Label2 new_label(label_key, "NotoSans-Bold.ttf", 24, black, nullptr, true, {200, 200, 0, 0}, context.renderer, "New Label2", nullptr, nullptr);
+    Label2 new_label(label_key, "NotoSans-Bold.ttf", 24, black, nullptr, true, {200, 200, 0, 0}, renderer, "New Label2", nullptr, nullptr);
     workspace.AddLabel(new_label);
     EditLabel(label_key);
 }
@@ -333,7 +341,7 @@ void EngineState::EditLabel(std::string label_key)
     SDL_Rect rect = new_label->GetRect();
     rect.y += new_label->GetFontSize();
     std::string coordinate_text = "(" + std::to_string(rect.x) + ", " + std::to_string(rect.y) + ")";
-    Label2 coordinates("edit-label-coordinates", "NotoSans-Regular.ttf", 12, black, nullptr, true, rect, context.renderer, coordinate_text, nullptr, nullptr);
+    Label2 coordinates("edit-label-coordinates", "NotoSans-Regular.ttf", 12, black, nullptr, true, rect, renderer, coordinate_text, nullptr, nullptr);
     canvas.AddLabel(coordinates);
     edit_label_form_key = "label-key-input";
     is_edit_label_mode = true;
@@ -441,7 +449,7 @@ void EngineState::NewMenuItem()
     SDL_Color white = { 255, 255, 255, SDL_ALPHA_OPAQUE };
     std::ostringstream sstream;
     sstream << "new-menu-item-" << std::to_string(next_id++);
-    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, nullptr, true, { 10, next_row, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, nullptr, true, { 10, next_row, 0, 0 }, renderer, "New Menu2 Item", nullptr, nullptr);
     next_row += 38;
     workspace.AddMenuItem(menu_item);
     EditMenuItem(sstream.str());
@@ -450,7 +458,7 @@ void EngineState::NewMenuItem()
 void EngineState::EditMenuItem(std::string label_key)
 {
     SDL_Color black = { 0, 0, 0, 255 };
-    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, nullptr, true, { 200, 200, 0, 0 }, context.renderer, "New Menu2 Item", nullptr, nullptr);
+    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, nullptr, true, { 200, 200, 0, 0 }, renderer, "New Menu2 Item", nullptr, nullptr);
     canvas.AddLabel(input);
     canvas.SetInput("menu_item_input");
     edit_menu_key = label_key;

@@ -1,6 +1,5 @@
 #include <string>
 #include "state/state.h"
-#include "state/context.h"
 #include "state/state_changer.h"
 #include "state/start_screen_state.h"
 #include "state/difficulty_screen_state.h"
@@ -9,39 +8,37 @@
 #include "state/paused_game_screen_state.h"
 #include "state/game_over_screen_state.h"
 
-bool StateChanger::RequestStateChange(std::string id, Context& context)
+bool StateChanger::ChangeState(std::string id)
 {
-    if (context.state == nullptr) {
-        return false;
-    }
-
-    State *requested_state;
+    State *next_state = nullptr;
 
     if (id == "StartScreen") {
-        requested_state = new StartScreenState(context);
+        next_state = new StartScreenState();
     }
     else if (id == "DifficultyScreen") {
-        requested_state = new DifficultyScreenState(context);
+        next_state = new DifficultyScreenState();
     }
     else if (id == "GameScreen") {
-        requested_state = new GameScreenState(context);
+        next_state = new GameScreenState();
     }
     else if (id == "PauseScreen") {
-        requested_state = new PausedGameScreenState(context);
+        next_state = new PausedGameScreenState();
     }
     else if (id == "GameOverScreen") {
-        requested_state = new GameOverScreenState(context);
+        next_state = new GameOverScreenState();
     }
     else if (id == "EngineScreen") {
-        requested_state = new EngineState(context);
+        next_state = new EngineState();
     }
     else {
-        // Requested state isn't defined, return false, do not delete the state object
         return false;
     }
 
-    // memory leak
-    //delete context.state;
-    context.state = requested_state;
+    if (State::state != nullptr) {
+        State::state->DeleteThis();
+    }
+    
+    State::state = next_state;
+    
     return true;
 }

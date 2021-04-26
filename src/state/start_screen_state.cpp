@@ -6,7 +6,6 @@
 
 #include "SDL.h"
 
-#include "state/context.h"
 #include "state/state_changer.h"
 #include "state/start_screen_state.h"
 #include "record.h"
@@ -121,15 +120,17 @@ static const char* initial_canvas =
     "    ]\n"
     "}\n";
 
-StartScreenState::StartScreenState(Context& context) : State(context)
+StartScreenState::StartScreenState()
 {
-    canvas.InitializeJson(initial_canvas, context.renderer);
+    canvas.InitializeJson(initial_canvas, renderer);
     InitializeScores();
 }
 
-void StartScreenState::Draw() {
-    
+void StartScreenState::Draw()
+{
+    State::Clear();
     canvas.Draw();
+    SDL_RenderPresent(renderer);
 }
 
 void StartScreenState::HandleInput() {
@@ -138,7 +139,7 @@ void StartScreenState::HandleInput() {
     while (SDL_PollEvent(&event)) {
         
         if (event.type == SDL_QUIT) {
-            context.quit = true;
+            State::quit = true;
         }
         
         if (event.type == SDL_MOUSEMOTION) {
@@ -164,6 +165,11 @@ void StartScreenState::HandleInput() {
     }
 }
 
+void StartScreenState::DeleteThis()
+{
+    delete this;
+}
+
 void StartScreenState::MenuClick(Label2* menu_item)
 {
     if (menu_item == nullptr) {
@@ -171,11 +177,11 @@ void StartScreenState::MenuClick(Label2* menu_item)
     }
     std::string key = menu_item->GetKey();
     if (key == "start-button") {
-        StateChanger::RequestStateChange("DifficultyScreen", context);
+        StateChanger::ChangeState("DifficultyScreen");
         return;
     }
     if (key == "quit-button") {
-        context.quit = true;
+        State::quit = true;
         return;
     }
     if (key == "clear-button") {
@@ -184,7 +190,7 @@ void StartScreenState::MenuClick(Label2* menu_item)
         return;
     }
     if (key == "engine-button") {
-        StateChanger::RequestStateChange("EngineScreen", context);
+        StateChanger::ChangeState("EngineScreen");
         return;
     }
 

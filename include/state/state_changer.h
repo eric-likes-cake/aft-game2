@@ -3,13 +3,12 @@
 
 #include <string>
 #include "state/state.h"
-#include "state/context.h"
 
 class State;
 
 class StateChanger {
 public:
-    static bool RequestStateChange(std::string, Context&);
+    static bool ChangeState(std::string);
 };
 
 #endif

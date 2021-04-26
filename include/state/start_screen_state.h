@@ -1,7 +1,6 @@
 #include <vector>
 #include <string>
 
-#include "state/context.h"
 #include "state/state.h"
 #include "record.h"
 #include "textentity/label.h"
@@ -11,9 +10,10 @@
 
 class StartScreenState final : public State {
 public:
-    StartScreenState(Context& context);
+    StartScreenState();
     void Draw();
     void HandleInput();
+    void DeleteThis();
 private:
     void MenuClick(Label2*);
     void InitializeScores();

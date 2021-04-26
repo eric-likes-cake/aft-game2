@@ -1,5 +1,4 @@
 #include <string>
-#include "state/context.h"
 #include "state/state.h"
 #include "textentity/label.h"
 
@@ -21,9 +20,10 @@ class EngineState final : public State {
     std::string edit_menu_key;
 
 public:
-    EngineState(Context& context);
+    EngineState();
     void Draw();
     void HandleInput();
+    void DeleteThis();
 
 private:
     void NewLabel();
