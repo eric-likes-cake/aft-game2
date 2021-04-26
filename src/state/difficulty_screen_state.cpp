@@ -54,7 +54,7 @@ static const char* initial_canvas =
 
 DifficultyScreenState::DifficultyScreenState()
 {
-    canvas.InitializeJson(initial_canvas, renderer);
+    canvas.InitializeJson(initial_canvas);
 }
 
 void DifficultyScreenState::Draw() {

@@ -40,7 +40,7 @@ static const char* initial_canvas =
 
 PausedGameScreenState::PausedGameScreenState()
 {
-    canvas.InitializeJson(initial_canvas, State::renderer);
+    canvas.InitializeJson(initial_canvas);
 }
 
 void PausedGameScreenState::Draw()

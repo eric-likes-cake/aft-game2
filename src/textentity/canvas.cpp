@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <sstream>
 #include <algorithm>
+#include <stdexcept>
 
 #include "json/json.h"
 #include "SDL.h"
@@ -12,79 +13,84 @@
 
 static const int kMenuItemBackgroundBorder = 5;
 
-Canvas::Canvas()
+Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), widest_menu_item_width(0), selected_menu_key(""), input_key("")
 {
     TTF_Init();
 }
 
 Canvas::~Canvas()
 {
-    for(auto& it: fonts) {
+    for (auto& it: unique_fonts) {
         TTF_CloseFont(it.second);
     }
-    for (auto& it: labels) {
-        auto& label = it.second;
-        SDL_FreeSurface(label.GetSurface());
-        SDL_DestroyTexture(label.GetTexture());
+    for (auto& it: surfaces) {
+        SDL_FreeSurface(it);
+    }
+    for (auto& it: textures) {
+        SDL_DestroyTexture(it);
     }
 }
 
 void Canvas::AddLabel(Label2 label)
 {
-    std::string font_name = label.GetFontName();
-    int font_size = label.GetFontSize();
-    TTF_Font *font = GetFont(font_name, font_size);
-    label.SetFont(font_name, font_size, font);
-    labels[label.GetKey()] = label;
+    if (label_id.count(label.GetKey()) > 0) {
+        throw std::invalid_argument("label exists in canvas");
+    }
+
+    int next_id = labels.size();
+    label_id[label.GetKey()] = next_id;
+
+    labels.push_back(label);
+    surfaces.push_back(nullptr);
+    textures.push_back(nullptr);
+    CreateSurfaceTextureAndFont(next_id);
 }
 
 void Canvas::AddMenuItem(Label2 label)
 {
-    std::string font_name = label.GetFontName();
-    int font_size = label.GetFontSize();
-    TTF_Font* font = GetFont(font_name, font_size);
-    label.SetFont(font_name, font_size, font);
-    // get the widest menu item width
-    SDL_Rect rect = label.GetRect();
-    widest_menu_item_width = std::max(rect.w, widest_menu_item_width);
-    menu_items[label.GetKey()] = label;
-}
+    if (menu_item_id.count(label.GetKey()) > 0) {
+        throw std::invalid_argument("menu item exists in canvas");
+    }
 
-TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
-{
-    TTF_Font *font = nullptr;
-    auto key = std::make_pair(font_name, font_size);
-    
-    if (fonts.count(key) != 0) {
-        font = fonts[key];
-    }
-    else {
-        font = TTF_OpenFont(font_name.c_str(), font_size);
-    }
-    
-    if (font == nullptr) {
-        std::cerr << "error loading font " << font_name << " " << font_size << std::endl;
-    }
-    else {
-        fonts[key] = font;
-    }
-    
-    return font;
+    int next_id = labels.size();
+    menu_item_id[label.GetKey()] = next_id;
+
+    labels.push_back(label);
+    surfaces.push_back(nullptr);
+    textures.push_back(nullptr);
+    CreateSurfaceTextureAndFont(next_id);
+
+    label = labels[next_id];
+    SDL_Rect& rect = label.GetRect();
+    widest_menu_item_width = std::max(rect.w, widest_menu_item_width);
+
+    std::cout << "DEBUG: rect = " << rect.x << ", " << rect.y << ", " << rect.h << ", " << rect.w << std::endl; 
+    std::cout << "DEBUG: widest_menu_item_width = " << widest_menu_item_width << std::endl;
 }
 
 Label2 *Canvas::GetLabel(std::string key)
 {
-    if (labels.count(key) != 0) {
-        return &labels[key];
+    if (label_id.count(key) == 0) {
+        return nullptr;
     }
-    return nullptr;
+
+    int id = label_id[key];
+    return &labels[id];
 }
 
 Label2 *Canvas::GetLabelClicked(int x, int y)
 {
-    for (auto& it : labels) {
-        auto& label = it.second;
+    for (auto& it : label_id) {
+        int i = it.second;
+        Label2& label = labels[i];
+
         if (!label.GetVisible()) {
+            continue;
+        }
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
+        }
+        if (!LabelGood(i)) {
             continue;
         }
         SDL_Rect& rect = label.GetRect();
@@ -100,21 +106,27 @@ Label2 *Canvas::GetLabelClicked(int x, int y)
     return nullptr;
 }
 
-// repeated code is not good, removing this function would be an improvement.
-Label2* Canvas::GetMenuItem(std::string key)
+Label2 *Canvas::GetMenuItem(std::string key)
 {
-    if (menu_items.count(key) != 0) {
-        return &menu_items[key];
+    if (menu_item_id.count(key) == 0) {
+        return nullptr;
     }
-    return nullptr;
+
+    int id = menu_item_id[key];
+    return &labels[id];
 }
 
-Label2* Canvas::GetMenuItemClicked(int x, int y)
+Label2 *Canvas::GetMenuItemClicked(int x, int y)
 {
-    for (auto& it : menu_items) {
-        auto& label = it.second;
+    for (auto& it : menu_item_id) {
+        int i = it.second;
+        Label2& label = labels[i];
+
         if (!label.GetVisible()) {
             continue;
+        }
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
         }
         // use the widest w to check so that hovers/clicks within
         // the empty space portion of a menu_item are still registered
@@ -133,73 +145,96 @@ Label2* Canvas::GetMenuItemClicked(int x, int y)
 
 void Canvas::DeleteLabel(std::string key)
 {
-    auto label_result = labels.find(key);
-    if (label_result != labels.end()) {
-        
-        SDL_FreeSurface(label_result->second.GetSurface());
-        SDL_DestroyTexture(label_result->second.GetTexture());
-        
-        labels.erase(label_result);
+    auto label_result = label_id.find(key);
+    if (label_result != label_id.end()) {
+        int id = label_result->second;
+        Label2 *current = &labels[id];
+        SDL_FreeSurface(surfaces[id]);
+        SDL_DestroyTexture(textures[id]);
+        labels.erase(labels.begin() + id);
+        surfaces.erase(surfaces.begin() + id);
+        textures.erase(textures.begin() + id);
+        label_id.erase(label_result);
     }
 }
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
+    int id = label_id[key];
+    Label2& label = labels[id];
+
     if (key == newkey) {
         return;
     }
 
-    Label2 copy = labels[key];
-
-    auto label_result = labels.find(key);
-    if (label_result != labels.end()) {
-        labels.erase(label_result);
+    if (label_id.count(newkey) > 0) {
+        throw std::invalid_argument("Failure renaming label: new key exists in label_id");
     }
 
-    labels[newkey] = copy;
+    label_id.erase(key);
+    label_id[newkey] = id;
+    //label.SetKey(newkey);
 }
 
 void Canvas::Draw()
 {
-    for (auto& it: labels) {
-        auto label = it.second;
-        if (!label.GetVisible() || !label.Good()) {
+    for (auto& it : label_id) {
+        int i = it.second;
+        Label2& label = labels[i];
+        if (!label.GetVisible()) {
             continue;
         }
-        SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
-        if (input.GetFocused() && it.first == input_key) {
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
+        }
+        if (!LabelGood(i)) {
+            continue;
+        }
+        SDL_RenderCopy(renderer, textures[i], NULL, &(label.GetRect()));
+        if (input.GetFocused() && label.GetKey() == input_key) {
             SDL_Rect& rect = label.GetRect();
             int x1 = rect.x + rect.w;
             int y1 = rect.y;
             int x2 = x1;
             int y2 = rect.y + rect.h;
-            SDL_SetRenderDrawColor(label.GetRenderer(), 0, 0, 0, SDL_ALPHA_OPAQUE);
-            SDL_RenderDrawLine(label.GetRenderer(), x1, y1, x1, y2);
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+            SDL_RenderDrawLine(renderer, x1, y1, x1, y2);
         }
     }
     SDL_Rect menu_item_background_area = { 0, 0, 0, 0 };
 
-    for (auto& it : menu_items) {
-        auto label = it.second;
+    for (auto& it : menu_item_id) {
+        int i = it.second;
+        Label2& label = labels[i];
         menu_item_background_area.h = std::max(menu_item_background_area.h, label.GetRect().h);
         menu_item_background_area.w = std::max(menu_item_background_area.w, label.GetRect().w);
     }
 
     menu_item_background_area.w += kMenuItemBackgroundBorder * 2;
-    for (auto& it : menu_items) {
-        auto label = it.second;
-        if (!label.GetVisible() || !label.Good()) {
+    for (auto& it : menu_item_id) {
+        int i = it.second;
+        Label2& label = labels[i];
+
+        if (!label.GetVisible()) {
             continue;
         }
 
-        if (selected_menu_key == it.first) {
-            if (SDL_SetRenderDrawColor(label.GetRenderer(), 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
+        }
+
+        if (!LabelGood(i)) {
+            continue;
+        }
+
+        if (selected_menu_key == label.GetKey()) {
+            if (SDL_SetRenderDrawColor(renderer, 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
                 std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
                 return;
             }
         }
         else {
-            if (SDL_SetRenderDrawColor(label.GetRenderer(), 150, 150, 150, SDL_ALPHA_OPAQUE) != 0) {
+            if (SDL_SetRenderDrawColor(renderer, 150, 150, 150, SDL_ALPHA_OPAQUE) != 0) {
                 std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
                 return;
             }
@@ -208,9 +243,8 @@ void Canvas::Draw()
         menu_item_background_area.x = label.GetRect().x - kMenuItemBackgroundBorder;
         menu_item_background_area.y = label.GetRect().y;
 
-        SDL_RenderFillRect(label.GetRenderer(), &menu_item_background_area);
-
-        SDL_RenderCopy(label.GetRenderer(), label.GetTexture(), NULL, &(label.GetRect()));
+        SDL_RenderFillRect(renderer, &menu_item_background_area);
+        SDL_RenderCopy(renderer, textures[i], NULL, &(label.GetRect()));
     }
 }
 
@@ -227,31 +261,34 @@ static const char *label_entry_json_format =
 
 void Canvas::EmitJson()
 {
+    // output labels (non menu items)
     std::cout << "{" << std::endl;
     std::cout << "    \"labels\": [" << std::endl;
-    for (auto& it: labels) {
-        auto label = it.second;
+    for (auto& it: label_id) {
+        int i = it.second;
+        Label2& label = labels[i];
         printf(
             label_entry_json_format,
-            it.first.c_str(),
-            // Get the font name and size from the reverse entry "font_info"
-            label.GetFontName().c_str(), label.GetFontSize(),
+            label.GetKey().c_str(),
+            label.GetFontName().c_str(),
+            label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
             "true",
             label.GetText().c_str()
         );
     }
-    // this code is repeated from above
+    // output menu items
     std::cout << "    ]," << std::endl;
     std::cout << "    \"menu-items\": [" << std::endl;
-    for (auto& it : menu_items) {
-        auto label = it.second;
+    for (auto& it : menu_item_id) {
+        int i = it.second;
+        Label2& label = labels[i];
         printf(
             label_entry_json_format,
-            it.first.c_str(),
-            // Get the font name and size from the reverse entry "font_info"
-            label.GetFontName().c_str(), label.GetFontSize(),
+            label.GetKey().c_str(),
+            label.GetFontName().c_str(),
+            label.GetFontSize(),
             label.GetFontColor().r, label.GetFontColor().g, label.GetFontColor().b, label.GetFontColor().a,
             label.GetRect().x, label.GetRect().y,
             "true",
@@ -262,9 +299,8 @@ void Canvas::EmitJson()
     std::cout << "}" << std::endl;
 }
 
-void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
+void Canvas::InitializeJson(std::string json)
 {
-
     std::string errors;
     Json::Value root;
     Json::CharReaderBuilder builder;
@@ -277,6 +313,7 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
         return;
     }
 
+    // read labels (non menu items)
     for(auto value : root["labels"]) {
         SDL_Color font_color = {
             (unsigned char) value["font-color"][0].asUInt(),
@@ -289,17 +326,13 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             value["font-face"].asString(),
             value["font-point"].asInt(),
             font_color,
-            nullptr,
             value["visible"].asBool(),
             {value["position"][0].asInt(), value["position"][1].asInt(), 0, 0},
-            renderer,
-            value["text"].asString(),
-            nullptr,
-            nullptr
+            value["text"].asString()
         );
         AddLabel(label);
     }
-    // this code is repeated from above (adding the labels)
+    // read menu items
     for (auto value : root["menu-items"]) {
         SDL_Color font_color = {
             (unsigned char)value["font-color"][0].asUInt(),
@@ -312,13 +345,9 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
             value["font-face"].asString(),
             value["font-point"].asInt(),
             font_color,
-            nullptr,
             value["visible"].asBool(),
             { value["position"][0].asInt(), value["position"][1].asInt(), 0, 0 },
-            renderer,
-            value["text"].asString(),
-            nullptr,
-            nullptr
+            value["text"].asString()
         );
         AddMenuItem(label);
     }
@@ -326,10 +355,10 @@ void Canvas::InitializeJson(std::string json, SDL_Renderer *renderer)
 
 void Canvas::SetInput(std::string label_key)
 {
-    if (labels.count(label_key) != 0) {
+    if (label_id.count(label_key) != 0) {
         input.SetFocused(true);
         input_key = label_key;
-        input.SetText(labels[label_key].GetText());
+        input.SetText(labels[label_id[label_key]].GetText());
     }
 }
 
@@ -343,8 +372,86 @@ void Canvas::HandleEvent(SDL_Event event)
 {
     if (input.GetFocused()) {
         input.HandleEvent(event);
-        if (labels.count(input_key) != 0) {
-            labels[input_key].SetText(input.GetText());
+        if (label_id.count(input_key) != 0) {
+            labels[label_id[input_key]].SetText(input.GetText());
         }
     }
+}
+
+TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
+{
+    std::string key = "FN:" + font_name + ";FS:" + std::to_string(font_size);
+    
+    if (unique_fonts.count(key) != 0) {
+        return unique_fonts[key];
+    }
+
+    unique_fonts[key] = TTF_OpenFont(font_name.c_str(), font_size);
+    
+    if (unique_fonts[key] == nullptr) {
+        std::cerr << "error loading font " << font_name << " " << font_size << std::endl;
+    }
+
+    return unique_fonts[key];
+}
+
+void Canvas::CreateSurfaceTextureAndFont(int i)
+{
+    Label2& label = labels[i];
+    label.SetDirty(false);
+
+    if (!label.GetVisible()) {
+        return;
+    }
+
+    SDL_Surface* surface = surfaces[i];
+    SDL_Texture* texture = textures[i];
+
+    if (surface != nullptr) {
+        SDL_FreeSurface(surface);
+    }
+    
+    if (texture != nullptr) {
+        SDL_DestroyTexture(texture);
+    }
+
+    SDL_Rect& rect = label.GetRect();
+    TTF_Font* font = GetFont(label.GetFontName(), label.GetFontSize());
+    
+    if (font != nullptr) {
+        TTF_SizeText(font, label.GetText().c_str(), &(rect.w), &(rect.h));
+        surface = TTF_RenderText_Blended(font, label.GetText().c_str(), label.GetFontColor());
+        texture = SDL_CreateTextureFromSurface(renderer, surface);
+        SDL_SetTextureAlphaMod(texture, label.GetFontColor().a);
+    }
+
+    surfaces[i] = surface;
+    textures[i] = texture;
+}
+
+bool Canvas::LabelGood(int i)
+{
+    Label2& label = labels[i];
+
+    if (label.IsDirty()) {
+        return false;
+    }
+
+    SDL_Surface* surface = surfaces[i];
+    SDL_Texture* texture = textures[i];
+    TTF_Font* font = GetFont(label.GetFontName(), label.GetFontSize());
+
+    if (surface == nullptr) {
+        return false;
+    }
+    
+    if (texture == nullptr) {
+        return false;
+    }
+    
+    if (font == nullptr) {
+        return false;
+    }
+    
+    return true;
 }

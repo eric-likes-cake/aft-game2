@@ -122,7 +122,7 @@ static const char* initial_canvas =
 
 StartScreenState::StartScreenState()
 {
-    canvas.InitializeJson(initial_canvas, renderer);
+    canvas.InitializeJson(initial_canvas);
     InitializeScores();
 }
 

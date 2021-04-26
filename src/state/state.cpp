@@ -15,7 +15,7 @@ Game   State::game  = Game();
 SDL_Window   *State::window   = nullptr;
 SDL_Renderer *State::renderer = nullptr;
 
-State::State() {
+State::State() : canvas(renderer) {
     InitStatic();
 }
 
@@ -82,6 +82,8 @@ void State::InitStatic() {
         std::cerr << "Error filling rect in State::InitStatic: " << SDL_GetError() << std::endl;
         quit = true;
     }
+
+    canvas = Canvas(renderer);
 
     SDL_RenderPresent(renderer);
 }

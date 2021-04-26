@@ -113,7 +113,7 @@ static SDL_Color GetColor(BlockColor);
 
 GameScreenState::GameScreenState()
 {
-    canvas.InitializeJson(initial_canvas, renderer);
+    canvas.InitializeJson(initial_canvas);
 
     current_score = game.GetScore();
     current_level = game.GetLevel();

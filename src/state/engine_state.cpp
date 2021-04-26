@@ -153,11 +153,11 @@ static std::map<std::string, std::string> edit_form_next_step_map = {
     {"font-point-input", "font-point-input"},
 };
 
-EngineState::EngineState()
+EngineState::EngineState() : label_form(renderer), workspace(renderer)
 {
     engine_buttons_visible = true;
-    canvas.InitializeJson(initial_labels, renderer);
-    label_form.InitializeJson(label_form_json, renderer);
+    canvas.InitializeJson(initial_labels);
+    label_form.InitializeJson(label_form_json);
     dragged_label = nullptr;
 }
 
@@ -325,7 +325,7 @@ void EngineState::NewLabel()
     std::ostringstream sstream;
     sstream << "new-label-" << std::to_string(next_id++);
     std::string label_key = sstream.str();
-    Label2 new_label(label_key, "NotoSans-Bold.ttf", 24, black, nullptr, true, {200, 200, 0, 0}, renderer, "New Label2", nullptr, nullptr);
+    Label2 new_label(label_key, "NotoSans-Bold.ttf", 24, black, true, {200, 200, 0, 0}, "New Label2");
     workspace.AddLabel(new_label);
     EditLabel(label_key);
 }
@@ -341,7 +341,7 @@ void EngineState::EditLabel(std::string label_key)
     SDL_Rect rect = new_label->GetRect();
     rect.y += new_label->GetFontSize();
     std::string coordinate_text = "(" + std::to_string(rect.x) + ", " + std::to_string(rect.y) + ")";
-    Label2 coordinates("edit-label-coordinates", "NotoSans-Regular.ttf", 12, black, nullptr, true, rect, renderer, coordinate_text, nullptr, nullptr);
+    Label2 coordinates("edit-label-coordinates", "NotoSans-Regular.ttf", 12, black, true, rect, coordinate_text);
     canvas.AddLabel(coordinates);
     edit_label_form_key = "label-key-input";
     is_edit_label_mode = true;
@@ -392,9 +392,8 @@ void EngineState::ApplyLabelChange(SDL_Event event)
     }
     
     else if (edit_label_form_key == "font-face-input") {
-        TTF_Font *fontptr = label_form.GetFont(inputlabel->GetText(), newlabel->GetFontSize());
-        newlabel->SetFont(inputlabel->GetText(), newlabel->GetFontSize(), fontptr);
-        printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
+        newlabel->SetFont(inputlabel->GetText(), newlabel->GetFontSize());
+        printf("Font name: %s Font point: %d\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize());
     }
     
     else if (edit_label_form_key == "font-point-input") {
@@ -406,14 +405,13 @@ void EngineState::ApplyLabelChange(SDL_Event event)
             std::cerr << "Error parsing font size input: " << entry << ". numbers ONLY!" << std::endl;
             fontsize = newlabel->GetFontSize();
         }
-        TTF_Font *fontptr = label_form.GetFont(newlabel->GetFontName(), fontsize);
-        newlabel->SetFont(newlabel->GetFontName(), fontsize, fontptr);
+        newlabel->SetFont(newlabel->GetFontName(), fontsize);
         // stop editing and return
         canvas.DeleteLabel("edit-label-coordinates");
         is_edit_label_mode = false;
         label_form.StopInput();
         workspace.StopInput();
-        printf("Font name: %s Font point: %d Font ptr: %p\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize(), newlabel->GetFont());
+        printf("Font name: %s Font point: %d\n", newlabel->GetFontName().c_str(), newlabel->GetFontSize());
         return;
     }
     
@@ -449,7 +447,7 @@ void EngineState::NewMenuItem()
     SDL_Color white = { 255, 255, 255, SDL_ALPHA_OPAQUE };
     std::ostringstream sstream;
     sstream << "new-menu-item-" << std::to_string(next_id++);
-    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, nullptr, true, { 10, next_row, 0, 0 }, renderer, "New Menu2 Item", nullptr, nullptr);
+    Label2 menu_item(sstream.str(), "NotoSans-Bold.ttf", 24, white, true, { 10, next_row, 0, 0 }, "New Menu2 Item");
     next_row += 38;
     workspace.AddMenuItem(menu_item);
     EditMenuItem(sstream.str());
@@ -458,7 +456,7 @@ void EngineState::NewMenuItem()
 void EngineState::EditMenuItem(std::string label_key)
 {
     SDL_Color black = { 0, 0, 0, 255 };
-    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, nullptr, true, { 200, 200, 0, 0 }, renderer, "New Menu2 Item", nullptr, nullptr);
+    Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, true, { 200, 200, 0, 0 }, "New Menu2 Item");
     canvas.AddLabel(input);
     canvas.SetInput("menu_item_input");
     edit_menu_key = label_key;

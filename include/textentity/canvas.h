@@ -14,23 +14,29 @@
 
 class Canvas {
     
-    std::map<std::string, Label2> labels;
-    std::map<std::string, Label2> menu_items;
+    SDL_Renderer *renderer;
+    // from label key to index of data in parallel structures below
+    std::map<std::string, int> label_id;
+    std::map<std::string, int> menu_item_id;
+    // unique instance of each font, key is defined in GetFont()
+    std::map<std::string, TTF_Font *> unique_fonts;
+    // these three fields are parallel structures
+    std::vector<Label2> labels;
+    std::vector<SDL_Surface *> surfaces;
+    std::vector<SDL_Texture *> textures;
 public:
     std::string selected_menu_key;
 private:
     int widest_menu_item_width;
-    std::map<std::pair<std::string, int>, TTF_Font*> fonts;
     // this is the key matching an existing label
     std::string input_key;
     Input input;
     
 public:
-    Canvas();
+    Canvas(SDL_Renderer *);
     ~Canvas();
     void AddLabel(Label2 label);
     void AddMenuItem(Label2 label);
-    TTF_Font *GetFont(std::string font_name, int font_size);
     Label2 *GetLabel(std::string key);
     Label2 *GetLabelClicked(int x, int y);
     Label2 *GetMenuItem(std::string key);
@@ -39,10 +45,16 @@ public:
     void RenameLabel(std::string key, std::string newkey);
     void Draw();
     void EmitJson();
-    void InitializeJson(std::string, SDL_Renderer *);
+    void InitializeJson(std::string);
     void SetInput(std::string label_key);
     void StopInput();
     void HandleEvent(SDL_Event event);
+private:
+    TTF_Font *GetFont(std::string font_name, int font_size);
+    // int is index to data structures
+    void CreateSurfaceTextureAndFont(int);
+    // int is index to data structures
+    bool LabelGood(int);
 };
 
 #endif

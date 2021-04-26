@@ -65,7 +65,7 @@ static const char *initial_canvas =
 
 GameOverScreenState::GameOverScreenState()
 {
-    canvas.InitializeJson(initial_canvas, renderer);
+    canvas.InitializeJson(initial_canvas);
     std::string score = std::to_string(game.GetScore());
     canvas.GetLabel("score-display-label")->SetText(score);
     canvas.GetLabel("name-input")->SetText("");
