@@ -20,6 +20,8 @@ public:
     static bool quit;
     static SDL_Window *window;
     static SDL_Renderer *renderer;
+    int mouse_x;
+    int mouse_y;
 protected:
     Canvas canvas;
 public:

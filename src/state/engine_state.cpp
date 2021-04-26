@@ -189,24 +189,29 @@ void EngineState::HandleInput()
     Label2 *clicked_tool = nullptr;
     Label2 *clicked_label_form = nullptr;
     Label2 *clicked_workspace = nullptr;
-    int clickx = 0, clicky = 0;
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
 
+        // event.motion coordinates are adjusted for the size of the window when resized
+        if (event.type == SDL_MOUSEMOTION) {
+            mouse_x = event.motion.x;
+            mouse_y = event.motion.y;
+        }
+
         // handle mouse button
-        if (SDL_GetMouseState(&clickx, &clicky) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+        if (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
             
-            clicked_tool = canvas.GetLabelClicked(clickx, clicky);
-            clicked_label_form = label_form.GetLabelClicked(clickx, clicky);
-            clicked_workspace = workspace.GetLabelClicked(clickx, clicky);
+            clicked_tool = canvas.GetLabelClicked(mouse_x, mouse_y);
+            clicked_label_form = label_form.GetLabelClicked(mouse_x, mouse_y);
+            clicked_workspace = workspace.GetLabelClicked(mouse_x, mouse_y);
         }
 
         if (event.type == SDL_MOUSEBUTTONUP) {
 
-            clicked_tool = canvas.GetLabelClicked(clickx, clicky);
-            clicked_label_form = label_form.GetLabelClicked(clickx, clicky);
-            clicked_workspace = workspace.GetLabelClicked(clickx, clicky);
+            clicked_tool = canvas.GetLabelClicked(mouse_x, mouse_y);
+            clicked_label_form = label_form.GetLabelClicked(mouse_x, mouse_y);
+            clicked_workspace = workspace.GetLabelClicked(mouse_x, mouse_y);
             
             if (clicked_workspace != nullptr) {
                 if (!is_edit_label_mode || (edit_label_key != clicked_workspace->GetKey())) {
@@ -299,7 +304,10 @@ void EngineState::HandleInput()
                 dragged_label = clicked_workspace;
                 break;
             case SDL_MOUSEBUTTONUP:
-                clicked_tool = canvas.GetLabelClicked(clickx, clicky);
+                if (event.button.button != SDL_BUTTON_LEFT || event.button.state != SDL_RELEASED) {
+                    break;
+                }
+                clicked_tool = canvas.GetLabelClicked(mouse_x, mouse_y);
                 if (dragged_label != nullptr && clicked_tool != nullptr && clicked_tool->GetKey() == "TrashButton") {
                     workspace.DeleteLabel(edit_label_key);
                     canvas.DeleteLabel("edit-label-coordinates");

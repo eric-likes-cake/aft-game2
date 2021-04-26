@@ -144,6 +144,7 @@ void StartScreenState::HandleInput() {
         
         if (event.type == SDL_MOUSEMOTION) {
             Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
+            std::tie(mouse_x, mouse_y) = std::tie(event.motion.x, event.motion.y);
             if (menu_item != nullptr) {
                 canvas.selected_menu_key = menu_item->GetKey();
             }
@@ -152,12 +153,7 @@ void StartScreenState::HandleInput() {
             }
         }
 
-        if (event.type == SDL_MOUSEBUTTONUP) {
-        }
-
-        int mouse_x, mouse_y;
-        bool left_clicked = SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT);
-        if (left_clicked) {
+        if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
             MenuClick(menu_item);
             return;

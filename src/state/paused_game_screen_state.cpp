@@ -61,6 +61,9 @@ void PausedGameScreenState::HandleInput() {
 
         if (event.type == SDL_MOUSEMOTION) {
             Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
+            // event.motion coordinates are adjusted for the size of the window when resized
+            mouse_x = event.motion.x;
+            mouse_y = event.motion.y;
             if (menu_item != nullptr) {
                 canvas.selected_menu_key = menu_item->GetKey();
             }
@@ -69,8 +72,7 @@ void PausedGameScreenState::HandleInput() {
             }
         }
 
-        int mouse_x, mouse_y;
-        if (SDL_GetMouseState(&mouse_x, &mouse_y) & SDL_BUTTON(SDL_BUTTON_LEFT)) {
+        if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
             Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
             MenuClick(menu_item);
             return;
