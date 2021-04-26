@@ -21,6 +21,7 @@ Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), widest_menu_item_wi
 Canvas::~Canvas()
 {
     for (auto& it: unique_fonts) {
+        std::cout << it.first << std::endl;
         TTF_CloseFont(it.second);
     }
     for (auto& it: surfaces) {
@@ -161,7 +162,7 @@ void Canvas::DeleteLabel(std::string key)
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
     int id = label_id[key];
-    Label2& label = labels[id];
+    Label2 label = labels[id];
 
     if (key == newkey) {
         return;
@@ -173,7 +174,15 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
 
     label_id.erase(key);
     label_id[newkey] = id;
-    //label.SetKey(newkey);
+    labels[id] = Label2(
+        newkey,
+        label.GetFontName(),
+        label.GetFontSize(),
+        label.GetFontColor(),
+        label.GetVisible(),
+        label.GetRect(),
+        label.GetText()
+    );
 }
 
 void Canvas::Draw()

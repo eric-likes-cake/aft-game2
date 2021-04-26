@@ -332,6 +332,8 @@ void EngineState::NewLabel()
 
 void EngineState::EditLabel(std::string label_key)
 {
+    canvas.StopInput();
+    canvas.DeleteLabel("edit-label-coordinates");
     SDL_Color black = {0, 0, 0, 255};
     Label2 *new_label = workspace.GetLabel(label_key);
     if (new_label == nullptr) {
@@ -455,6 +457,8 @@ void EngineState::NewMenuItem()
 
 void EngineState::EditMenuItem(std::string label_key)
 {
+    canvas.StopInput();
+    canvas.DeleteLabel("menu_item_input");
     SDL_Color black = { 0, 0, 0, 255 };
     Label2 input("menu_item_input", "NotoSans-Regular.ttf", 12, black, true, { 200, 200, 0, 0 }, "New Menu2 Item");
     canvas.AddLabel(input);
