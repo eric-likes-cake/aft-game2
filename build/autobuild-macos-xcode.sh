@@ -16,7 +16,7 @@ rm -f "$BUILD_DIR/CMakeCache.txt"
 
 # Generate and build project
 
-cp "$PROJECT_DIRECTORY/build/CMakeLists-macos.txt" "$PROJECT_DIRECTORY/CMakeLists.txt" 
+cp "$PROJECT_DIRECTORY/build/CMakeLists-macos-linux.txt" "$PROJECT_DIRECTORY/CMakeLists.txt" 
 cmake -G "$GENERATOR" -S "$PROJECT_DIRECTORY" -B "$BUILD_DIR"
 cmake --build "$BUILD_DIR" --config "$CMAKE_BUILD_TYPE"
 

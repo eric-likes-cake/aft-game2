@@ -12,13 +12,13 @@ my 2nd attempt making this game. first one was in rust, but i gave up on it. thi
 
 ### Ubuntu based linux distros
 
+1. Install the dependencies from your package manager using `sudo apt install libsdl2-dev libsdl2-ttf-dev cmake g++`
+2. My build directory is out-of-source to keep the git repository and project files clean :) Run the following commands.
+
 ```
-# install the dependencies once.
-sudo apt install libsdl2-dev libsdl2-ttf-dev
-mkdir build
-cd build
-cmake ..
-make
+mkdir -p ~/builds/aft-game2
+cd ~/builds/aft-game2
+~/src/aft-game2/build/autobuild-linux.sh
 ```
 
 ### Windows
