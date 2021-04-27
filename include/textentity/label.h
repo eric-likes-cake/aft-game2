@@ -33,7 +33,7 @@ public:
     SDL_Color GetFontColor();
     void SetFontColor(SDL_Color color);
     void SetFont(std::string, int);
-    bool GetVisible();
+    bool IsVisible();
     void SetVisible(bool);
     SDL_Rect& GetRect();
     void SetRect(SDL_Rect rect);

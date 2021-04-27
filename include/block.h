@@ -17,7 +17,7 @@ struct GridCoordinate {
     double x;
     double y;
     GridCoordinate() { x = 0, y = 0; };
-    GridCoordinate(double _x, double _y) : x(_x), y(_y) {};
+    GridCoordinate(double x, double y) : x(x), y(y) {};
 };
 
 using Plot = std::vector<GridCoordinate>;
@@ -35,7 +35,7 @@ public:
     GridCoordinate center;
 
     Block();
-    Block(BlockColor _color, Plot _plot, GridCoordinate _center);
+    Block(BlockColor color, Plot plot, GridCoordinate center);
     static Block GetNextBlock();
     Block Rotated();
     Block Translated(int x, int y);

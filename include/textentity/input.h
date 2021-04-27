@@ -16,7 +16,7 @@ public:
     std::string GetComposition();
     int GetCursor();
     int GetSelectionLength();
-    bool GetFocused();
+    bool IsFocused();
     void SetFocused(bool);
     void HandleEvent(SDL_Event event);
 };

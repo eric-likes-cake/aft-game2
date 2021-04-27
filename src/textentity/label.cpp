@@ -66,7 +66,7 @@ void Label2::SetFont(std::string font_name, int font_size)
     SetDirty(true);
 }
 
-bool Label2::GetVisible()
+bool Label2::IsVisible()
 {
     return visible;
 }

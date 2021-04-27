@@ -85,7 +85,7 @@ Label2 *Canvas::GetLabelClicked(int x, int y)
         int i = it.second;
         Label2& label = labels[i];
 
-        if (!label.GetVisible()) {
+        if (!label.IsVisible()) {
             continue;
         }
         if (label.IsDirty()) {
@@ -123,7 +123,7 @@ Label2 *Canvas::GetMenuItemClicked(int x, int y)
         int i = it.second;
         Label2& label = labels[i];
 
-        if (!label.GetVisible()) {
+        if (!label.IsVisible()) {
             continue;
         }
         if (label.IsDirty()) {
@@ -179,7 +179,7 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
         label.GetFontName(),
         label.GetFontSize(),
         label.GetFontColor(),
-        label.GetVisible(),
+        label.IsVisible(),
         label.GetRect(),
         label.GetText()
     );
@@ -190,7 +190,7 @@ void Canvas::Draw()
     for (auto& it : label_id) {
         int i = it.second;
         Label2& label = labels[i];
-        if (!label.GetVisible()) {
+        if (!label.IsVisible()) {
             continue;
         }
         if (label.IsDirty()) {
@@ -199,16 +199,26 @@ void Canvas::Draw()
         if (!LabelGood(i)) {
             continue;
         }
+        // render the label and text
         SDL_RenderCopy(renderer, textures[i], NULL, &(label.GetRect()));
-        if (input.GetFocused() && label.GetKey() == input_key) {
-            SDL_Rect& rect = label.GetRect();
-            int x1 = rect.x + rect.w;
-            int y1 = rect.y;
-            int x2 = x1;
-            int y2 = rect.y + rect.h;
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-            SDL_RenderDrawLine(renderer, x1, y1, x1, y2);
+        // if it's not the current input then we're done
+        if (!input.IsFocused() || label.GetKey() != input_key) {
+            continue;
         }
+        // draw a cursor
+        SDL_Rect rect = label.GetRect();
+        int x1 = rect.x + rect.w + 1;
+        int y1 = rect.y + 2;
+        int x2 = x1;
+        int y2 = rect.y + rect.h - 2;
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_RenderDrawLine(renderer, x1, y1, x1, y2);
+        // draw an input box
+        rect.x -= 2;
+        rect.y -= 2;
+        rect.h += 4;
+        rect.w = std::max(150, rect.w + 10);
+        SDL_RenderDrawRect(renderer, &rect);
     }
     SDL_Rect menu_item_background_area = { 0, 0, 0, 0 };
 
@@ -224,7 +234,7 @@ void Canvas::Draw()
         int i = it.second;
         Label2& label = labels[i];
 
-        if (!label.GetVisible()) {
+        if (!label.IsVisible()) {
             continue;
         }
 
@@ -379,7 +389,7 @@ void Canvas::StopInput()
 
 void Canvas::HandleEvent(SDL_Event event)
 {
-    if (input.GetFocused()) {
+    if (input.IsFocused()) {
         input.HandleEvent(event);
         if (label_id.count(input_key) != 0) {
             labels[label_id[input_key]].SetText(input.GetText());
@@ -409,7 +419,7 @@ void Canvas::CreateSurfaceTextureAndFont(int i)
     Label2& label = labels[i];
     label.SetDirty(false);
 
-    if (!label.GetVisible()) {
+    if (!label.IsVisible()) {
         return;
     }
 

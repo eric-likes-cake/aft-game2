@@ -34,7 +34,7 @@ int Input::GetSelectionLength()
     return selection_length;
 }
 
-bool Input::GetFocused()
+bool Input::IsFocused()
 {
     return focused;
 }

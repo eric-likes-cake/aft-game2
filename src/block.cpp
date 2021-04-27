@@ -21,10 +21,8 @@ Block::Block() {
     
 }
 
-Block::Block(BlockColor _color, Plot _plot, GridCoordinate _center) :
-    color(_color),
-    plot(_plot),
-    center(_center) {
+Block::Block(BlockColor color, Plot plot, GridCoordinate center) : color(color), plot(plot), center(center)
+{
     
 }
 
