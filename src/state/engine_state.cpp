@@ -387,14 +387,16 @@ void EngineState::ApplyLabelChange(SDL_Event event)
     
     if (edit_label_form_key == "label-key-input") {
         // apply the label-key.
-        workspace.RenameLabel(edit_label_key, inputlabel->GetText());
+        try {
+            workspace.RenameLabel(edit_label_key, inputlabel->GetText());
+        }
+        catch (const std::invalid_argument& e) {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", e.what(), nullptr);
+            return;
+        }
         // from here on, we must edit the label with its new key.
         edit_label_key = inputlabel->GetText();
         newlabel = workspace.GetLabel(inputlabel->GetText());
-        if (newlabel == nullptr) {
-            std::cerr << "Error getting newlabel (2): " << edit_label_key << std::endl;
-            return;
-        }
     }
 
     else if (edit_label_form_key == "label-text-input") {

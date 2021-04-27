@@ -146,17 +146,16 @@ Label2 *Canvas::GetMenuItemClicked(int x, int y)
 
 void Canvas::DeleteLabel(std::string key)
 {
-    auto label_result = label_id.find(key);
-    if (label_result != label_id.end()) {
-        int id = label_result->second;
-        Label2 *current = &labels[id];
-        SDL_FreeSurface(surfaces[id]);
-        SDL_DestroyTexture(textures[id]);
-        labels.erase(labels.begin() + id);
-        surfaces.erase(surfaces.begin() + id);
-        textures.erase(textures.begin() + id);
-        label_id.erase(label_result);
+    if (label_id.count(key) == 0) {
+        return;
     }
+    int id = label_id[key];
+    SDL_FreeSurface(surfaces[id]);
+    SDL_DestroyTexture(textures[id]);
+    labels[id] = Label2();
+    surfaces[id] = nullptr;
+    textures[id] = nullptr;
+    label_id.erase(key);
 }
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
