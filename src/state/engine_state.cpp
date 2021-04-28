@@ -334,7 +334,13 @@ void EngineState::NewLabel()
     sstream << "new-label-" << std::to_string(next_id++);
     std::string label_key = sstream.str();
     Label2 new_label(label_key, "NotoSans-Bold.ttf", 24, black, true, {200, 200, 0, 0}, "New Label2");
-    workspace.AddLabel(new_label);
+    try {
+        workspace.AddLabel(new_label);
+    }
+    catch (const std::invalid_argument& ex) {
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", ex.what(), nullptr);
+        return;
+    }
     EditLabel(label_key);
 }
 
