@@ -22,5 +22,4 @@ cmake --build "$BUILD_DIR" --config "$CMAKE_BUILD_TYPE"
 # Copy fonts
 
 mkdir -p "$BUILD_DIR/"{Release,Debug}
-cp "$PROJECT_DIRECTORY/fonts/"*.ttf "$BUILD_DIR/Release"
-cp "$PROJECT_DIRECTORY/fonts/"*.ttf "$BUILD_DIR/Debug"
+cp "$PROJECT_DIRECTORY/fonts/"*.ttf "$BUILD_DIR/"
