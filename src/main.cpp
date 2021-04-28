@@ -10,7 +10,8 @@
 #include "state/state.h"
 #include "state/state_changer.h"
 
-int main(void) {
+// need to include args for windows build with sdl2
+int main(int argc, char *argv[]) {
 
     StateChanger::ChangeState("StartScreen");
 
