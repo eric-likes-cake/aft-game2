@@ -1,11 +1,6 @@
 #include <iostream>
 #include <string>
-#include <array>
-#include <sstream>
-#include <memory.h>
-#include <stdio.h>
-#include <chrono>
-#include <ctime>
+#include <algorithm>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -208,34 +203,56 @@ void EngineState::DeleteThis()
 void EngineState::MenuClick()
 {
     if (canvas.IsWithinRect(canvas.GetLabel("FileMenuButton").GetRect())) {
-        canvas.Clear();
-        canvas.InitializeJson(menu_bar_labels);
+        CloseMenus();
         canvas.InitializeJson(file_submenu);
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("CreateLabelMenuButton").GetRect())) {
-        canvas.Clear();
-        canvas.InitializeJson(menu_bar_labels);
+        CloseMenus();
         canvas.InitializeJson(create_label_menu);
     }
+    else if (canvas.IsWithinRect(canvas.GetLabel("DeleteLabelMenuButton").GetRect())) {
+        CloseMenus();
+        AddWorkspaceLabelsToEditSubmenus("DeleteLabelMenuButton", "DEL");
+    }
+    else if (canvas.IsWithinRect(canvas.GetLabel("UpdateLabelMenuButton").GetRect())) {
+        CloseMenus();
+        AddWorkspaceLabelsToEditSubmenus("UpdateLabelMenuButton", "EDIT");
+    }
     else if (canvas.IsWithinRectWide("ClearWorkspaceButton")) {
+        CloseMenus();
         workspace.Clear();
+        menu_items.clear();
+        other_labels.clear();
     }
     else if (canvas.IsWithinRectWide("EmitJsonButton")) {
+        CloseMenus();
         workspace.EmitJson();
     }
     else if (canvas.IsWithinRectWide("CloseSubmenuButton")) {
-        canvas.Clear();
-        canvas.InitializeJson(menu_bar_labels);
+        CloseMenus();
     }
     else if (canvas.IsWithinRectWide("CreateLabel")) {
+        CloseMenus();
         CreateLabel();
     }
     else if (canvas.IsWithinRectWide("CreateMenuItem")) {
+        CloseMenus();
         CreateMenuItem();
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("ExitButton").GetRect())) {
+        CloseMenus();
         StateChanger::ChangeState("StartScreen");
         return;
+    }
+
+    std::string clicked_key = canvas.GetLabelClicked();
+    std::cout << clicked_key << std::endl;
+    if (clicked_key.find("DEL:") == 0) {
+        CloseMenus();
+        DeleteLabel(clicked_key.substr(4));
+    }
+    else if (clicked_key.find("EDIT:") == 0) {
+        CloseMenus();
     }
 }
 
@@ -248,6 +265,7 @@ void EngineState::CreateLabel()
     Label2 new_label(key, "NotoSans-Regular.ttf", 20, black, transparent, transparent, "", true, position, "New Label");
     try {
         workspace.AddLabel(new_label);
+        other_labels.push_back(key);
     }
     catch (const std::invalid_argument& ex) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error Creating Label", ex.what(), State::window);
@@ -260,14 +278,69 @@ void EngineState::CreateMenuItem()
     SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
     SDL_Color bg = {150, 150, 150, SDL_ALPHA_OPAQUE};
     SDL_Color bg2 = {50, 50, 50, SDL_ALPHA_OPAQUE};
-    static int y = 5;
-    SDL_Rect position = {10, y, 0, 0};
-    y+=38;
+    SDL_Rect position = {10, 10, 0, 0};
     Label2 new_label(key, "NotoSans-Bold.ttf", 24, white, bg, bg2, "MenuItems", true, position, "New Menu Item");
     try {
         workspace.AddLabel(new_label);
+        menu_items.push_back(key);
+        RepositionMenuItems();
     }
     catch (const std::invalid_argument& ex) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error Creating Label", ex.what(), State::window);
     }
+}
+
+void EngineState::RepositionMenuItems()
+{
+    int y = 5;
+    for (int i = 0; i < menu_items.size(); i++) {
+        Label2& label = workspace.GetLabel(menu_items[i]);
+        label.GetRect().y = y;
+        y += 38;
+    }
+}
+
+void EngineState::DeleteLabel(std::string key)
+{
+    workspace.DeleteLabel(key);
+    auto Matches = [key](std::string current){ return current == key; };
+    auto result1 = std::find_if(menu_items.begin(), menu_items.end(), Matches);
+    auto result2 = std::find_if(other_labels.begin(), other_labels.end(), Matches);
+    if (result1 != menu_items.end()) {
+        menu_items.erase(result1);
+    }
+    else if (result2 != other_labels.end()) {
+        other_labels.erase(result2);
+    }
+    RepositionMenuItems();
+}
+
+void EngineState::AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix)
+{
+    SDL_Rect rect = canvas.GetLabel(menukey).GetRect();
+    SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
+    SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
+    SDL_Color bg = {226, 226, 226, SDL_ALPHA_OPAQUE};
+    SDL_Color bg2 = {150, 150, 150, SDL_ALPHA_OPAQUE};
+    for (int i = 0; i < other_labels.size(); i++) {
+        rect.y += 20;
+        std::string key = cmd_prefix + ":" + other_labels[i];
+        Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, other_labels[i]);
+        canvas.AddLabel(current);
+    }
+    for (int i = 0; i < menu_items.size(); i++) {
+        rect.y += 20;
+        std::string key = cmd_prefix + ":" + menu_items[i];
+        Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, menu_items[i]);
+        canvas.AddLabel(current);
+    }
+    rect.y += 20;
+    Label2 closebutton("CloseSubmenuButton", "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, "Close Menu");
+    canvas.AddLabel(closebutton);
+}
+
+void EngineState::CloseMenus()
+{
+    canvas.Clear();
+    canvas.InitializeJson(menu_bar_labels);
 }

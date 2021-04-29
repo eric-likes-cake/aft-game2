@@ -113,13 +113,18 @@ std::string Canvas::GetLabelClicked(int x, int y)
             rect.w = group_rect.w;
             rect.h = group_rect.h;
         }
-        if (IsWithinRect(rect)) {
+        if (!IsWithinRect(rect)) {
             continue;
         }
         return label.GetKey();
     }
 
     return "";
+}
+
+std::string Canvas::GetLabelClicked()
+{
+    return GetLabelClicked(mouse_x, mouse_y);
 }
 
 void Canvas::DeleteLabel(std::string key)

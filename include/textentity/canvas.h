@@ -40,6 +40,7 @@ public:
     bool HasLabel(std::string);
     Label2& GetLabel(std::string key);
     std::string GetLabelClicked(int x, int y);
+    std::string GetLabelClicked();
     void DeleteLabel(std::string key);
     void RenameLabel(std::string key, std::string newkey);
     void Draw();

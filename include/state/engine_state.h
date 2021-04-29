@@ -1,6 +1,5 @@
 #include <string>
 #include "state/state.h"
-#include "textentity/label.h"
 
 #ifndef ENGINE_STATE_DEFINED
 #define ENGINE_STATE_DEFINED
@@ -11,6 +10,8 @@ class EngineState final : public State {
     // this canvas is where the tool will place new labels and generate json from
     Canvas workspace;
     int next_label_id;
+    std::vector<std::string> menu_items;
+    std::vector<std::string> other_labels;
 public:
     EngineState();
     void Draw();
@@ -19,6 +20,10 @@ public:
     void MenuClick();
     void CreateLabel();
     void CreateMenuItem();
+    void RepositionMenuItems();
+    void DeleteLabel(std::string key);
+    void AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix);
+    void CloseMenus();
 };
 
 #endif
