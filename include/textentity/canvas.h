@@ -1,6 +1,5 @@
 #include <vector>
 #include <map>
-#include <unordered_map>
 #include <string>
 
 #include "SDL.h"
@@ -52,6 +51,7 @@ public:
     bool IsWithinRect(const SDL_Rect& rect);
     bool IsWithinRectWide(std::string);
     void Clear();
+    void RecalculateGroupWidth(std::string);
 private:
     TTF_Font *GetFont(std::string font_name, int font_size);
     // int is index to data structures

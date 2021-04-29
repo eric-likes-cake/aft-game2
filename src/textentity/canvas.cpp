@@ -390,6 +390,25 @@ void Canvas::Clear()
     StopInput();
 }
 
+void Canvas::RecalculateGroupWidth(std::string group_key)
+{
+    if (group_id.count(group_key) == 0) {
+        return;
+    }
+    int id = group_id[group_key];
+    SDL_Rect& group_rect = group_area[id];
+    group_rect.h = 0;
+    group_rect.w = 0;
+    for (auto& it: labels) {
+        if (it.GetMenuItemGroup() != group_key) {
+            continue;
+        }
+        group_rect.w = std::max(it.GetRect().w, group_rect.w);
+        group_rect.h = std::max(it.GetRect().h, group_rect.h);
+    }
+}
+
+
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
 {
     std::string key = "FN:" + font_name + ";FS:" + std::to_string(font_size);

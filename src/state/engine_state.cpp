@@ -178,19 +178,38 @@ void EngineState::HandleInput()
     while (SDL_PollEvent(&event)) {
         // inform the canvas of mouse position
         canvas.HandleEvent(event);
+        workspace.HandleEvent(event);
 
         switch (event.type) {
         case SDL_QUIT:
             quit = true;
             break;
         case SDL_MOUSEMOTION:
+            Drag(event);
+            break;
         case SDL_MOUSEBUTTONDOWN:
         case SDL_MOUSEBUTTONUP:
-            if (event.button.button != SDL_BUTTON_LEFT || event.button.state != SDL_RELEASED) {
-                break;
+            if (event.button.button != SDL_BUTTON_LEFT) {
+                // not a left click, do nothing
             }
-            MenuClick();
+            else if (event.button.state == SDL_PRESSED) {
+                dragged_wplabel = workspace.GetLabelClicked();
+            }
+            else if (event.button.state == SDL_RELEASED) {
+                MenuClick();
+                dragged_wplabel = "";
+            }
             break;
+        case SDL_KEYUP:
+            switch (event.key.keysym.sym) {
+            case SDLK_KP_ENTER:
+            case SDLK_RETURN:
+            case SDLK_TAB:
+            case SDLK_RETURN2:
+                workspace.StopInput();
+            }
+        case SDL_KEYDOWN:
+            workspace.RecalculateGroupWidth("MenuItems");
         }
     }
 }
@@ -246,13 +265,14 @@ void EngineState::MenuClick()
     }
 
     std::string clicked_key = canvas.GetLabelClicked();
-    std::cout << clicked_key << std::endl;
+    // std::cout << clicked_key << std::endl;
     if (clicked_key.find("DEL:") == 0) {
         CloseMenus();
         DeleteLabel(clicked_key.substr(4));
     }
     else if (clicked_key.find("EDIT:") == 0) {
         CloseMenus();
+        workspace.SetInput(clicked_key.substr(5));
     }
 }
 
@@ -298,6 +318,7 @@ void EngineState::RepositionMenuItems()
         label.GetRect().y = y;
         y += 38;
     }
+    workspace.RecalculateGroupWidth("MenuItems");
 }
 
 void EngineState::DeleteLabel(std::string key)
@@ -343,4 +364,15 @@ void EngineState::CloseMenus()
 {
     canvas.Clear();
     canvas.InitializeJson(menu_bar_labels);
+}
+
+void EngineState::Drag(SDL_Event event)
+{
+    if (dragged_wplabel.length() <= 0) {
+        return;
+    }
+    Label2& label = workspace.GetLabel(dragged_wplabel);
+    SDL_Rect& rect = label.GetRect();
+    rect.x += event.motion.xrel;
+    rect.y += event.motion.yrel;
 }
