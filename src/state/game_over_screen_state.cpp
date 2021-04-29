@@ -58,8 +58,6 @@ static const char *initial_canvas =
     "           \"visible\": true,\n"
     "           \"text\": \"Score\"\n"
     "       }\n"
-    "    ],\n"
-    "    \"menu-items\": [\n"
     "    ]\n"
     "}\n";
 

@@ -6,8 +6,7 @@
 
 static const char* initial_canvas =
 "{\n"
-"    \"labels\": [],\n"
-"    \"menu-items\": [\n"
+"    \"labels\": [\n"
 "       {\n"
 "           \"key\": \"continue-button\",\n"
 "           \"font-face\": \"NotoSans-Bold.ttf\",\n"

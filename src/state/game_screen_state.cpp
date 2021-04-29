@@ -102,8 +102,6 @@ static const char *initial_canvas =
     "           \"visible\": false,\n"
     "           \"text\": \"top-score:\"\n"
     "       }\n"
-    "    ],\n"
-    "    \"menu-items\": [\n"
     "    ]\n"
     "}\n";
 static const int kBlockSize = 24;

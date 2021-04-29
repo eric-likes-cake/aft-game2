@@ -11,6 +11,9 @@ class Label2 {
     std::string font_name;
     int font_size;
     SDL_Color font_color;
+    SDL_Color background_color;
+    SDL_Color background_color_hover;
+    std::string menu_item_group;
     bool visible;
     SDL_Rect rect;
     std::string text;
@@ -23,6 +26,9 @@ public:
         std::string font_name,
         int font_size,
         SDL_Color font_color,
+        SDL_Color background_color,
+        SDL_Color background_color_hover,
+        std::string menu_item_group,
         bool visible,
         SDL_Rect rect,
         std::string text
@@ -31,6 +37,9 @@ public:
     std::string GetFontName();
     int GetFontSize();
     SDL_Color GetFontColor();
+    SDL_Color GetBackgroundColor();
+    SDL_Color GetBackgroundColorHover();
+    std::string GetMenuItemGroup();
     void SetFontColor(SDL_Color color);
     void SetFont(std::string, int);
     bool IsVisible();

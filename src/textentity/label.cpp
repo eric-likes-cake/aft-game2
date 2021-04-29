@@ -8,6 +8,9 @@ Label2::Label2()
 {
     font_size = 0;
     font_color = { 0, 0, 0, 0 };
+    background_color = { 0, 0, 0, 0 };
+    background_color_hover = { 0, 0, 0, 0 };
+    menu_item_group = "";
     visible = false;
     rect = { 0, 0, 0, 0 };
     dirty = true;
@@ -18,6 +21,9 @@ Label2::Label2(
     std::string font_name,
     int font_size,
     SDL_Color font_color,
+    SDL_Color background_color,
+    SDL_Color background_color_hover,
+    std::string menu_item_group,
     bool visible,
     SDL_Rect rect,
     std::string text
@@ -26,6 +32,9 @@ Label2::Label2(
     font_name(font_name),
     font_size(font_size),
     font_color(font_color),
+    background_color(background_color),
+    background_color_hover(background_color_hover),
+    menu_item_group(menu_item_group),
     visible(visible),
     rect(rect),
     text(text)
@@ -51,6 +60,21 @@ int Label2::GetFontSize()
 SDL_Color Label2::GetFontColor()
 {
     return font_color;
+}
+
+SDL_Color Label2::GetBackgroundColor()
+{
+    return background_color;
+}
+
+SDL_Color Label2::GetBackgroundColorHover()
+{
+    return background_color_hover;
+}
+
+std::string Label2::GetMenuItemGroup()
+{
+    return menu_item_group;
 }
 
 void Label2::SetFontColor(SDL_Color color)
