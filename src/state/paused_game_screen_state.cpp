@@ -54,53 +54,37 @@ void PausedGameScreenState::HandleInput() {
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-
-        if (event.type == SDL_QUIT) {
-            State::quit = true;
-        }
-
-        if (event.type == SDL_MOUSEMOTION) {
-            Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
-            // event.motion coordinates are adjusted for the size of the window when resized
-            mouse_x = event.motion.x;
-            mouse_y = event.motion.y;
-            if (menu_item != nullptr) {
-                canvas.selected_menu_key = menu_item->GetKey();
-            }
-            else {
-                canvas.selected_menu_key = "";
-            }
+        
+        canvas.HandleEvent(event);
+        
+        switch (event.type) {
+        case SDL_MOUSEBUTTONUP:
+            break;
+        case SDL_QUIT:
+            quit = true;
+        default:
+            return;
         }
 
         if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
-            Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item);
+            // this function deletes "this" so always return after calling it.
+            MenuClick();
             return;
         }
     }
 }
 
-// this function deletes "this" so always return after calling it.
-void PausedGameScreenState::MenuClick(Label2* menu_item)
+void PausedGameScreenState::MenuClick()
 {
-    if (menu_item == nullptr) {
-        return;
-    }
-
-    std::string key = menu_item->GetKey();
-
-    if (key == "continue-button") {
+    if (canvas.IsWithinRectWide("continue-button")) {
         StateChanger::ChangeState("GameScreen");
-        return;
     }
-
-    if (key == "start-screen-button") {
+    else if (canvas.IsWithinRectWide("start-screen-button")) {
         StateChanger::ChangeState("StartScreen");
-        return;
     }
- 
-    State::quit = true;
-    return;
+    else if (canvas.IsWithinRectWide("quit-button")) {
+        State::quit = true;
+    }
 }
 
 void PausedGameScreenState::DeleteThis()

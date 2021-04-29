@@ -13,7 +13,7 @@
 
 static const int kMenuItemBackgroundBorder = 5;
 
-Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), widest_menu_item_width(0), selected_menu_key(""), input_key("")
+Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), widest_menu_item_width(0), input_key("")
 {
     TTF_Init();
 }
@@ -69,17 +69,16 @@ void Canvas::AddMenuItem(Label2 label)
     std::cout << "DEBUG: widest_menu_item_width = " << widest_menu_item_width << std::endl;
 }
 
-Label2 *Canvas::GetLabel(std::string key)
+Label2& Canvas::GetLabel(std::string key)
 {
     if (label_id.count(key) == 0) {
-        return nullptr;
+        throw std::invalid_argument("key not present in canvas");
     }
-
     int id = label_id[key];
-    return &labels[id];
+    return labels[id];
 }
 
-Label2 *Canvas::GetLabelClicked(int x, int y)
+std::string Canvas::GetLabelClicked(int x, int y)
 {
     for (auto& it : label_id) {
         int i = it.second;
@@ -95,29 +94,25 @@ Label2 *Canvas::GetLabelClicked(int x, int y)
             continue;
         }
         SDL_Rect& rect = label.GetRect();
-        if (x < rect.x || rect.x + rect.w < x) {
+        if (IsWithinRect(rect)) {
             continue;
         }
-        if (y < rect.y || rect.y + rect.h < y) {
-            continue;
-        }
-        return &label;
+        return label.GetKey();
     }
 
-    return nullptr;
+    return "";
 }
 
-Label2 *Canvas::GetMenuItem(std::string key)
+Label2& Canvas::GetMenuItem(std::string key)
 {
     if (menu_item_id.count(key) == 0) {
-        return nullptr;
+        throw std::invalid_argument("key not present in canvas");
     }
-
     int id = menu_item_id[key];
-    return &labels[id];
+    return labels[id];
 }
 
-Label2 *Canvas::GetMenuItemClicked(int x, int y)
+std::string Canvas::GetMenuItemClicked(int x, int y)
 {
     for (auto& it : menu_item_id) {
         int i = it.second;
@@ -131,17 +126,15 @@ Label2 *Canvas::GetMenuItemClicked(int x, int y)
         }
         // use the widest w to check so that hovers/clicks within
         // the empty space portion of a menu_item are still registered
-        SDL_Rect& rect = label.GetRect();
-        if (x < rect.x || rect.x + widest_menu_item_width < x) {
+        SDL_Rect rect = label.GetRect();
+        rect.w = widest_menu_item_width;
+        if (!IsWithinRect(rect)) {
             continue;
         }
-        if (y < rect.y || rect.y + rect.h < y) {
-            continue;
-        }
-        return &label;
+        return label.GetKey();
     }
 
-    return nullptr;
+    return "";
 }
 
 void Canvas::DeleteLabel(std::string key)
@@ -245,7 +238,11 @@ void Canvas::Draw()
             continue;
         }
 
-        if (selected_menu_key == label.GetKey()) {
+        // check if we're hovering over this menu item
+        SDL_Rect rect = label.GetRect();
+        rect.w = widest_menu_item_width;
+
+        if (IsWithinRect(rect)) {
             if (SDL_SetRenderDrawColor(renderer, 50, 50, 50, SDL_ALPHA_OPAQUE) != 0) {
                 std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
                 return;
@@ -388,12 +385,40 @@ void Canvas::StopInput()
 
 void Canvas::HandleEvent(SDL_Event event)
 {
-    if (input.IsFocused()) {
-        input.HandleEvent(event);
-        if (label_id.count(input_key) != 0) {
-            labels[label_id[input_key]].SetText(input.GetText());
+    switch (event.type) {
+    case SDL_MOUSEMOTION:
+        mouse_x = event.motion.x;
+        mouse_y = event.motion.y;
+        break;
+    default:
+        if (input.IsFocused()) {
+            input.HandleEvent(event);
+            if (label_id.count(input_key) != 0) {
+                labels[label_id[input_key]].SetText(input.GetText());
+            }
         }
     }
+}
+
+bool Canvas::IsWithinRect(const SDL_Rect& rect)
+{
+    if (mouse_x < rect.x || rect.x + rect.w < mouse_x) {
+        return false;
+    }
+    if (mouse_y < rect.y || rect.y + rect.h < mouse_y) {
+        return false;
+    }
+    return true;
+}
+
+bool Canvas::IsWithinRectWide(std::string key)
+{
+    if (menu_item_id.count(key) == 0) {
+        return false;
+    }
+    SDL_Rect rect = labels[menu_item_id[key]].GetRect();
+    rect.w = widest_menu_item_width;
+    return IsWithinRect(rect);
 }
 
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)

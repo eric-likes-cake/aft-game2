@@ -117,19 +117,19 @@ GameScreenState::GameScreenState()
 
     current_score = game.GetScore();
     current_level = game.GetLevel();
-    canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
-    canvas.GetLabel("level-display")->SetText(game.GetLevelName());
+    canvas.GetLabel("score-display-label").SetText(std::to_string(current_score));
+    canvas.GetLabel("level-display").SetText(game.GetLevelName());
 
     std::vector<Record> top_scores = Record::GetTopScores();
     
     if (!top_scores.empty()) {
         std::string display = top_scores[0].GetName() + " " + std::to_string(top_scores[0].GetScore());
-        canvas.GetLabel("top-score-label")->SetVisible(true);
-        canvas.GetLabel("top-score-display")->SetVisible(true);
-        canvas.GetLabel("top-score-display")->SetText(display);
+        canvas.GetLabel("top-score-label").SetVisible(true);
+        canvas.GetLabel("top-score-display").SetVisible(true);
+        canvas.GetLabel("top-score-display").SetText(display);
     }
     
-    next_block_position = canvas.GetLabel("next-tetromino-position")->GetRect();
+    next_block_position = canvas.GetLabel("next-tetromino-position").GetRect();
 
     game_board_rect = {0, 0, kBlockSize * GRID_COLUMNS, kBlockSize * GRID_ROWS};
 }
@@ -197,12 +197,12 @@ void GameScreenState::Draw()
     
     if (current_score != game.GetScore()) {
         current_score = game.GetScore();
-        canvas.GetLabel("score-display-label")->SetText(std::to_string(current_score));
+        canvas.GetLabel("score-display-label").SetText(std::to_string(current_score));
     }
 
     if (current_level != game.GetLevel()) {
         current_level = game.GetLevel();
-        canvas.GetLabel("level-display")->SetText(game.GetLevelName());
+        canvas.GetLabel("level-display").SetText(game.GetLevelName());
     }
 
     SDL_RenderPresent(renderer);
@@ -212,7 +212,8 @@ void GameScreenState::HandleInput() {
     
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        
+        //canvas.HandleEvent(event);
+
         if (event.type == SDL_QUIT) {
             quit = true;
         }

@@ -10,7 +10,7 @@ public:
     void HandleInput();
     void DeleteThis();
 private:
-    void MenuClick(Label2*);
+    void MenuClick();
 };
 
 #endif

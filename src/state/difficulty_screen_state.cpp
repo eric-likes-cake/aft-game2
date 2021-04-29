@@ -67,25 +67,16 @@ void DifficultyScreenState::HandleInput() {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-
-        if (event.type == SDL_QUIT) {
+        canvas.HandleEvent(event);
+        switch (event.type) {
+        case SDL_QUIT:
             quit = true;
-        }
-
-        if (event.type == SDL_MOUSEMOTION) {
-            Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
-            std::tie(mouse_x, mouse_y) = std::tie(event.motion.x, event.motion.y);
-            if (menu_item != nullptr) {
-                canvas.selected_menu_key = menu_item->GetKey();
+        case SDL_MOUSEBUTTONUP:
+            if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
+                // this function might use state changer, which would call DeleteThis so always return after calling it.
+                MenuClick();
+                return;
             }
-            else {
-                canvas.selected_menu_key = "";
-            }
-        }
-        else if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
-            Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item);
-            return;
         }
     }
 }
@@ -95,28 +86,23 @@ void DifficultyScreenState::DeleteThis()
     delete this;
 }
 
-
-// this function deletes "this" so always return after calling it.
-void DifficultyScreenState::MenuClick(Label2* menu_item)
+void DifficultyScreenState::MenuClick()
 {
-    if (menu_item == nullptr) {
-        return;
-    }
-
-    std::string key = menu_item->GetKey();
-
-    if (key == "easy-button") {
+    if (canvas.IsWithinRectWide("easy-button")) {
         game.level = easy;
     }
-    else if (key == "medium-button") {
+    else if (canvas.IsWithinRectWide("medium-button")) {
         game.level = medium;
     }
-    else if (key == "hard-button") {
+    else if (canvas.IsWithinRectWide("hard-button")) {
         game.level = hard;
     }
-    else if (key == "back-button") {
-        //game.level = harder;
+    else if (canvas.IsWithinRectWide("back-button")) {
         StateChanger::ChangeState("StartScreen");
+        return;
+    }
+    else {
+        // user did not click on a button
         return;
     }
 

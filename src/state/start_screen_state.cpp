@@ -137,25 +137,13 @@ void StartScreenState::HandleInput() {
 
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
+        canvas.HandleEvent(event);
         
         if (event.type == SDL_QUIT) {
             State::quit = true;
         }
-        
-        if (event.type == SDL_MOUSEMOTION) {
-            Label2* menu_item = canvas.GetMenuItemClicked(event.motion.x, event.motion.y);
-            std::tie(mouse_x, mouse_y) = std::tie(event.motion.x, event.motion.y);
-            if (menu_item != nullptr) {
-                canvas.selected_menu_key = menu_item->GetKey();
-            }
-            else {
-                canvas.selected_menu_key = "";
-            }
-        }
-
-        if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
-            Label2* menu_item = canvas.GetMenuItemClicked(mouse_x, mouse_y);
-            MenuClick(menu_item);
+        else if (event.type == SDL_MOUSEBUTTONUP && event.button.button == SDL_BUTTON_LEFT && event.button.state == SDL_RELEASED) {
+            MenuClick();
             return;
         }
     }
@@ -166,31 +154,21 @@ void StartScreenState::DeleteThis()
     delete this;
 }
 
-void StartScreenState::MenuClick(Label2* menu_item)
+void StartScreenState::MenuClick()
 {
-    if (menu_item == nullptr) {
-        return;
-    }
-    std::string key = menu_item->GetKey();
-    if (key == "start-button") {
+    if (canvas.IsWithinRectWide("start-button")) {
         StateChanger::ChangeState("DifficultyScreen");
-        return;
     }
-    if (key == "quit-button") {
+    else if (canvas.IsWithinRectWide("quit-button")) {
         State::quit = true;
-        return;
     }
-    if (key == "clear-button") {
+    else if (canvas.IsWithinRectWide("clear-button")) {
         Record::DeleteScoresFile();
         InitializeScores();
-        return;
     }
-    if (key == "engine-button") {
+    else if (canvas.IsWithinRectWide("engine-button")) {
         StateChanger::ChangeState("EngineScreen");
-        return;
     }
-
-    return;
 }
 
 void StartScreenState::InitializeScores()
@@ -210,11 +188,11 @@ void StartScreenState::InitializeScores()
 
     // hide the labels if there are no scores
     bool visible = top_scores.size() > 0;
-    canvas.GetLabel("top-scores-header")->SetVisible(visible);
+    canvas.GetLabel("top-scores-header").SetVisible(visible);
     
     for (int i = 1; i <= 3; i++) {
-        canvas.GetLabel(score_name_N[i])->SetVisible(false);
-        canvas.GetLabel(score_N[i])->SetVisible(false);
+        canvas.GetLabel(score_name_N[i]).SetVisible(false);
+        canvas.GetLabel(score_N[i]).SetVisible(false);
     }
 
     // add each record to its place in the canvas
@@ -224,12 +202,12 @@ void StartScreenState::InitializeScores()
     for (it = top_scores.begin(); it != top_scores.end(); it++) {
 
         std::string label_text = std::to_string(score_place) + ". " + it->GetName();
-        Label2* label = canvas.GetLabel(score_name_N[score_place]);
-        label->SetText(label_text);
-        label->SetVisible(true);
-        label = canvas.GetLabel(score_N[score_place]);
-        label->SetText(std::to_string(it->GetScore()));
-        label->SetVisible(true);
+        Label2& label = canvas.GetLabel(score_name_N[score_place]);
+        label.SetText(label_text);
+        label.SetVisible(true);
+        Label2& label2 = canvas.GetLabel(score_N[score_place]);
+        label2.SetText(std::to_string(it->GetScore()));
+        label2.SetVisible(true);
         score_place += 1;
     }
 }

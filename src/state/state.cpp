@@ -17,8 +17,6 @@ SDL_Renderer *State::renderer = nullptr;
 
 State::State() : canvas(renderer) {
     InitStatic();
-    mouse_x = -100;
-    mouse_y = -100;
 }
 
 void State::Clear() {

@@ -67,8 +67,8 @@ GameOverScreenState::GameOverScreenState()
 {
     canvas.InitializeJson(initial_canvas);
     std::string score = std::to_string(game.GetScore());
-    canvas.GetLabel("score-display-label")->SetText(score);
-    canvas.GetLabel("name-input")->SetText("");
+    canvas.GetLabel("score-display-label").SetText(score);
+    canvas.GetLabel("name-input").SetText("");
     canvas.SetInput("name-input");
 }
 
@@ -80,38 +80,39 @@ void GameOverScreenState::Draw() {
 
 void GameOverScreenState::HandleInput() {
     
-    Label2 *label;
-    
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
-        
-        if (event.type == SDL_QUIT) {
-            quit = true;
-        }
-        
-        // handles input
+        // inform the canvas of mouse position
+        // and handle input
         canvas.HandleEvent(event);
-        
-        if (event.type == SDL_KEYDOWN) {
-            switch (event.key.keysym.sym) {
-                case SDLK_RETURN:
-                case SDLK_RETURN2:
-                case SDLK_KP_ENTER:
-                    canvas.StopInput();
-                    label = canvas.GetLabel("name-input");
-                    if (label != nullptr) {
-                        std::string name = label->GetText();
-                        Record your_score(name, game.GetScore());
-                        if (your_score.IsValid()) {
-                            your_score.Save();
-                        }
-                        StateChanger::ChangeState("StartScreen");
-                        return;
-                    }
-                    break;
-                default:
-                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
-            }
+
+        switch (event.type) {
+        case SDL_QUIT:
+            quit = true;
+            return;
+        case SDL_KEYUP:
+            break;
+        default:
+            continue;
+        }
+
+        switch (event.key.keysym.sym) {
+        case SDLK_RETURN:
+        case SDLK_RETURN2:
+        case SDLK_KP_ENTER:
+            canvas.StopInput();
+            break;
+        default:
+            continue;
+        }
+
+        std::string name = canvas.GetLabel("name-input").GetText();
+        Record your_score(name, game.GetScore());
+
+        if (your_score.IsValid()) {
+            your_score.Save();
+            StateChanger::ChangeState("StartScreen");
+            return;
         }
     }
 }
