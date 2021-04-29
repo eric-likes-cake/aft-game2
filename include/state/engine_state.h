@@ -10,11 +10,15 @@
 class EngineState final : public State {
     // this canvas is where the tool will place new labels and generate json from
     Canvas workspace;
+    int next_label_id;
 public:
     EngineState();
     void Draw();
     void HandleInput();
     void DeleteThis();
+    void MenuClick();
+    void CreateLabel();
+    void CreateMenuItem();
 };
 
 #endif

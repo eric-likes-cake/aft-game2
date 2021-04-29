@@ -34,7 +34,7 @@ Canvas::~Canvas()
 
 void Canvas::AddLabel(Label2 label)
 {
-    if (label_id.count(label.GetKey()) > 0) {
+    if (HasLabel(label.GetKey())) {
         throw std::invalid_argument("label exists in canvas");
     }
 
@@ -75,9 +75,14 @@ void Canvas::AddLabel(Label2 label)
     std::cout << "DEBUG: group_rect = " << group_rect.x << ", " << group_rect.y << ", " << group_rect.w << ", " << group_rect.h << std::endl; 
 }
 
+bool Canvas::HasLabel(std::string key)
+{
+    return label_id.count(key) > 0;
+}
+
 Label2& Canvas::GetLabel(std::string key)
 {
-    if (label_id.count(key) == 0) {
+    if (!HasLabel(key)) {
         throw std::invalid_argument("key not present in canvas");
     }
     int id = label_id[key];
@@ -119,7 +124,7 @@ std::string Canvas::GetLabelClicked(int x, int y)
 
 void Canvas::DeleteLabel(std::string key)
 {
-    if (label_id.count(key) == 0) {
+    if (!HasLabel(key)) {
         return;
     }
     int id = label_id[key];
@@ -140,7 +145,7 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
         return;
     }
 
-    if (label_id.count(newkey) > 0) {
+    if (HasLabel(newkey)) {
         throw std::invalid_argument("Failure renaming label: new key exists in label_id");
     }
 
@@ -214,7 +219,7 @@ static const char *label_entry_json_format =
     "           \"font-color\": [%d, %d, %d, %d],\n"
     "           \"background-color\": [%d, %d, %d, %d],\n"
     "           \"background-color-hover\": [%d, %d, %d, %d],\n"
-    "           \"menu-item-group\": %s,\n"
+    "           \"menu-item-group\": \"%s\",\n"
     "           \"position\": [%d, %d],\n"
     "           \"visible\": %s,\n"
     "           \"text\": \"%s\"\n"
@@ -309,7 +314,7 @@ void Canvas::InitializeJson(std::string json)
 
 void Canvas::SetInput(std::string label_key)
 {
-    if (label_id.count(label_key) != 0) {
+    if (HasLabel(label_key)) {
         input.SetFocused(true);
         input_key = label_key;
         input.SetText(labels[label_id[label_key]].GetText());
@@ -330,11 +335,9 @@ void Canvas::HandleEvent(SDL_Event event)
         mouse_y = event.motion.y;
         break;
     default:
-        if (input.IsFocused()) {
+        if (input.IsFocused() && HasLabel(input_key)) {
             input.HandleEvent(event);
-            if (label_id.count(input_key) != 0) {
-                labels[label_id[input_key]].SetText(input.GetText());
-            }
+            labels[label_id[input_key]].SetText(input.GetText());
         }
     }
 }
@@ -352,7 +355,7 @@ bool Canvas::IsWithinRect(const SDL_Rect& rect)
 
 bool Canvas::IsWithinRectWide(std::string key)
 {
-    if (label_id.count(key) == 0) {
+    if (!HasLabel(key)) {
         return false;
     }
     Label2 label = labels[label_id[key]];
@@ -363,6 +366,23 @@ bool Canvas::IsWithinRectWide(std::string key)
         rect.w = group_rect.w;
     }
     return IsWithinRect(rect);
+}
+
+void Canvas::Clear()
+{
+    label_id.clear();
+    group_id.clear();
+    labels.clear();
+    for (auto& it: surfaces) {
+        SDL_FreeSurface(it);
+    }
+    surfaces.clear();
+    for (auto& it: textures) {
+        SDL_DestroyTexture(it);
+    }
+    textures.clear();
+    group_area.clear();
+    StopInput();
 }
 
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)

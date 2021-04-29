@@ -37,6 +37,7 @@ public:
     Canvas(SDL_Renderer *);
     ~Canvas();
     void AddLabel(Label2 label);
+    bool HasLabel(std::string);
     Label2& GetLabel(std::string key);
     std::string GetLabelClicked(int x, int y);
     void DeleteLabel(std::string key);
@@ -49,6 +50,7 @@ public:
     void HandleEvent(SDL_Event event);
     bool IsWithinRect(const SDL_Rect& rect);
     bool IsWithinRectWide(std::string);
+    void Clear();
 private:
     TTF_Font *GetFont(std::string font_name, int font_size);
     // int is index to data structures
