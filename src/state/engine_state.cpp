@@ -158,7 +158,8 @@ static const char* file_submenu =
 
 EngineState::EngineState() : workspace(renderer)
 {
-    canvas.InitializeJson(menu_bar_labels);
+    // CloseMenus also initialized the menu bar and sets menu bg rects
+    CloseMenus();
     next_label_id = 0;
 }
 
@@ -167,6 +168,12 @@ void EngineState::Draw()
     State::Clear();
     
     workspace.Draw();
+
+    SDL_SetRenderDrawColor(renderer, 226, 226, 226, 255);
+    for (auto it: menu_bg) {
+        SDL_RenderFillRect(renderer, &it);
+    }
+    
     canvas.Draw();
     
     SDL_RenderPresent(renderer);
@@ -224,10 +231,12 @@ void EngineState::MenuClick()
     if (canvas.IsWithinRect(canvas.GetLabel("FileMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(file_submenu);
+        menu_bg.push_back({5, 5, 110, 80});
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("CreateLabelMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(create_label_menu);
+        menu_bg.push_back({37, 0, 130, 85});
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("DeleteLabelMenuButton").GetRect())) {
         CloseMenus();
@@ -358,10 +367,15 @@ void EngineState::AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::str
     rect.y += 20;
     Label2 closebutton("CloseSubmenuButton", "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, "Close Menu");
     canvas.AddLabel(closebutton);
+    int count = other_labels.size() + menu_items.size() + 2;
+    SDL_Rect submenu_bg = {rect.x - 5, 0, 150, count * 20};
+    menu_bg.push_back(submenu_bg);
 }
 
 void EngineState::CloseMenus()
 {
+    menu_bg.clear();
+    menu_bg.push_back({0, 0, kScreenWidth, 20});
     canvas.Clear();
     canvas.InitializeJson(menu_bar_labels);
 }

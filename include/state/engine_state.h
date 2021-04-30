@@ -15,6 +15,7 @@ class EngineState final : public State {
     std::vector<std::string> menu_items;
     std::vector<std::string> other_labels;
     std::string dragged_wplabel;
+    std::vector<SDL_Rect> menu_bg;
 public:
     EngineState();
     void Draw();

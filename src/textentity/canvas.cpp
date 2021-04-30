@@ -204,13 +204,25 @@ void Canvas::Draw()
             bgcolor = label.GetBackgroundColorHover();
         }
 
-        // draw the bacground
+        // draw the background
         if (SDL_SetRenderDrawColor(renderer, bgcolor.r, bgcolor.g, bgcolor.b, bgcolor.a) != 0) {
             std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
             return;
         }
         SDL_RenderFillRect(renderer, &rect);
         
+        // draw a box if this is the input element
+        if (input_key != label.GetKey()) {
+            // do nothing if this is not the input key
+        }
+        else if (SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE) != 0) {
+            std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
+            return;
+        }
+        else {
+            SDL_RenderDrawRect(renderer, &rect);
+        }
+
         // draw the label texture (text)
         SDL_RenderCopy(renderer, textures[i], NULL, &(label.GetRect()));
     }
