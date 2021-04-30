@@ -1,6 +1,5 @@
 #include <string>
 #include "SDL.h"
-#include "SDL_ttf.h"
 
 #ifndef AFT_GAME2_LABEL_H_INCLUDED
 #define AFT_GAME2_LABEL_H_INCLUDED
@@ -39,6 +38,8 @@ public:
     SDL_Color GetFontColor();
     SDL_Color GetBackgroundColor();
     SDL_Color GetBackgroundColorHover();
+    void SetBackgroundColor(SDL_Color);
+    void SetBackgroundColorHover(SDL_Color);
     std::string GetMenuItemGroup();
     void SetFontColor(SDL_Color color);
     void SetFont(std::string, int);

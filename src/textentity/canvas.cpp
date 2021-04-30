@@ -8,6 +8,7 @@
 
 #include "json/json.h"
 #include "SDL.h"
+#include "SDL_ttf.h"
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
@@ -306,7 +307,7 @@ void Canvas::InitializeJson(std::string json)
             background_color.b = (unsigned char) value["background-color"][2].asUInt();
             background_color.a = (unsigned char) value["background-color"][3].asUInt();
         }
-        SDL_Color background_color_hover = { 255, 255, 255, SDL_ALPHA_TRANSPARENT };
+        SDL_Color background_color_hover = background_color;
         if (value["background-color-hover"].type() == Json::arrayValue) {
             background_color_hover.r = (unsigned char) value["background-color-hover"][0].asUInt();
             background_color_hover.g = (unsigned char) value["background-color-hover"][1].asUInt();
@@ -382,7 +383,7 @@ bool Canvas::IsWithinRectWide(std::string key)
         rect.h = group_rect.h;
         rect.w = group_rect.w;
     }
-    return IsWithinRect(rect);
+    return label.IsVisible() && IsWithinRect(rect);
 }
 
 void Canvas::Clear()

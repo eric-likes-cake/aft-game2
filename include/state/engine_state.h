@@ -2,6 +2,7 @@
 #include <vector>
 #include "SDL.h"
 #include "state/state.h"
+#include <sstream>
 
 #ifndef ENGINE_STATE_DEFINED
 #define ENGINE_STATE_DEFINED
@@ -16,6 +17,7 @@ class EngineState final : public State {
     std::vector<std::string> other_labels;
     std::string dragged_wplabel;
     std::vector<SDL_Rect> menu_bg;
+    std::stringstream ss;
 public:
     EngineState();
     void Draw();
@@ -25,10 +27,11 @@ public:
     void CreateLabel();
     void CreateMenuItem();
     void RepositionMenuItems();
-    void DeleteLabel(std::string key);
+    void RemoveFromUpdateDeleteMenus(std::string key);
     void AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix);
     void CloseMenus();
     void Drag(SDL_Event);
+    void ApplyChanges();
 };
 
 #endif

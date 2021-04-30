@@ -1,6 +1,8 @@
 #include <iostream>
 #include <string>
 #include <algorithm>
+#include <sstream>
+#include <exception>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -156,7 +158,213 @@ static const char* file_submenu =
     "   ]\n"
     "}\n";
 
-EngineState::EngineState() : workspace(renderer)
+static const char* edit_label_form = 
+    "{\n"
+    "    \"labels\": [\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-1\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 210],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Edit Label\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-2\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 235],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Label Key:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=key\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 235],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"text\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=original-key\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"position\": [450, 235],\n"
+    "           \"visible\": false,\n"
+    "           \"text\": \"text\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-3\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 260],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Font Face:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=font-face\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 260],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"text\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-4\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 285],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Font Point:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=font-point\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 285],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"number\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-5\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 310],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Font Color:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=font-color\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 310],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"num num num num\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-6\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 335],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"BG Color:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=background-color\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 335],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"num num num num\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-7\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 360],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Hovering\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-7-line2\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [370, 385],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"BG Color:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=background-color-hover\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 385],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"num num num num\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-8\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 410],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Menu Group:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=menu-item-group\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 410],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"text\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"edit-form-label-9\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"position\": [350, 435],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Text:\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"name=text\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"menu-item-group\": \"LabelEditFormFields\",\n"
+    "           \"position\": [450, 435],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"text\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"EditSaveButton\",\n"
+    "           \"font-face\": \"NotoSans-Bold.ttf\",\n"
+    "           \"font-point\": 14,\n"
+    "           \"font-color\": [255, 255, 255, 255],\n"
+    "           \"background-color\": [150, 150, 150, 255],\n"
+    "           \"background-color-hover\": [50, 50, 50, 255],\n"
+    "           \"position\": [450, 460],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Save\"\n"
+    "       }\n"
+    "    ]\n"
+    "}\n";
+
+EngineState::EngineState() : workspace(renderer), ss()
 {
     // CloseMenus also initialized the menu bar and sets menu bg rects
     CloseMenus();
@@ -167,14 +375,12 @@ void EngineState::Draw()
 {
     State::Clear();
     
-    workspace.Draw();
-
-    SDL_SetRenderDrawColor(renderer, 226, 226, 226, 255);
+    SDL_SetRenderDrawColor(renderer, 226, 226, 226, 0);
     for (auto it: menu_bg) {
         SDL_RenderFillRect(renderer, &it);
     }
-    
     canvas.Draw();
+    workspace.Draw();
     
     SDL_RenderPresent(renderer);
 }
@@ -272,16 +478,61 @@ void EngineState::MenuClick()
         StateChanger::ChangeState("StartScreen");
         return;
     }
+    else if (canvas.HasLabel("EditSaveButton")) {
+        if (canvas.IsWithinRect(canvas.GetLabel("EditSaveButton").GetRect())) {
+            try {
+                ApplyChanges();
+                CloseMenus();
+            }
+            catch (const std::exception& ex) {
+                SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An Error Occurred", ex.what(), window);
+            }
+        }
+    }
 
     std::string clicked_key = canvas.GetLabelClicked();
     // std::cout << clicked_key << std::endl;
     if (clicked_key.find("DEL:") == 0) {
         CloseMenus();
-        DeleteLabel(clicked_key.substr(4));
+        workspace.DeleteLabel(clicked_key.substr(4));
+        RemoveFromUpdateDeleteMenus(clicked_key.substr(4));
     }
     else if (clicked_key.find("EDIT:") == 0) {
         CloseMenus();
-        workspace.SetInput(clicked_key.substr(5));
+        Label2 label = workspace.GetLabel(clicked_key.substr(5));
+        canvas.InitializeJson(edit_label_form);
+        canvas.GetLabel("name=original-key").SetText(label.GetKey());
+        canvas.GetLabel("name=key").SetText(label.GetKey());
+        canvas.GetLabel("name=font-face").SetText(label.GetFontName());
+        canvas.GetLabel("name=font-point").SetText(std::to_string(label.GetFontSize()));
+
+        // set the font color field
+        ss.str("");
+        SDL_Color color = label.GetFontColor();
+        ss << (int) color.r << ' ' << (int) color.g << ' ' << (int) color.b << ' ' << (int) color.a;
+        canvas.GetLabel("name=font-color").SetText(ss.str());
+        ss.str("");
+
+        // set the bg color field
+        color = label.GetBackgroundColor();
+        ss << (int) color.r << ' ' << (int) color.g << ' ' << (int) color.b << ' ' << (int) color.a;
+        canvas.GetLabel("name=background-color").SetText(ss.str());
+        ss.str("");
+
+        // set the bg color when hovering field
+        color = label.GetBackgroundColorHover();
+        ss << (int) color.r << ' ' << (int) color.g << ' ' << (int) color.b << ' ' << (int) color.a;
+        canvas.GetLabel("name=background-color-hover").SetText(ss.str());
+        ss.str("");
+
+        canvas.GetLabel("name=menu-item-group").SetText(label.GetMenuItemGroup());
+        canvas.GetLabel("name=text").SetText(label.GetText());
+
+        menu_bg.push_back({340, 200, 400, 300});
+    }
+    else if (clicked_key.find("name=") == 0) {
+        canvas.StopInput();
+        canvas.SetInput(clicked_key);
     }
 }
 
@@ -330,9 +581,8 @@ void EngineState::RepositionMenuItems()
     workspace.RecalculateGroupWidth("MenuItems");
 }
 
-void EngineState::DeleteLabel(std::string key)
+void EngineState::RemoveFromUpdateDeleteMenus(std::string key)
 {
-    workspace.DeleteLabel(key);
     auto Matches = [key](std::string current){ return current == key; };
     auto result1 = std::find_if(menu_items.begin(), menu_items.end(), Matches);
     auto result2 = std::find_if(other_labels.begin(), other_labels.end(), Matches);
@@ -389,4 +639,53 @@ void EngineState::Drag(SDL_Event event)
     SDL_Rect& rect = label.GetRect();
     rect.x += event.motion.xrel;
     rect.y += event.motion.yrel;
+}
+
+void EngineState::ApplyChanges()
+{
+    std::string original_key = canvas.GetLabel("name=original-key").GetText();
+    std::string key = canvas.GetLabel("name=key").GetText();
+    std::string font_face = canvas.GetLabel("name=font-face").GetText();
+    int font_point;
+    // read colors into these ints instead of an SDL_Color so that the values are not
+    // interpreted as a char (SDLUint8)
+    int r, g, b, a;
+    SDL_Color font_color, bg_color, bg_color_hover;
+    std::string menu_item_group = canvas.GetLabel("name=menu-item-group").GetText();
+    std::string text = canvas.GetLabel("name=text").GetText();
+
+    // read all the numbers and colors from stringstream
+    ss.str("");
+    ss << canvas.GetLabel("name=font-point").GetText() << std::endl;
+    ss << canvas.GetLabel("name=font-color").GetText() << std::endl;
+    ss << canvas.GetLabel("name=background-color").GetText() << std::endl;
+    ss << canvas.GetLabel("name=background-color-hover").GetText() << std::endl;
+    std::cout << ss.str() << std::endl;
+    ss >> font_point;
+    ss >> r >> g >> b >> a;
+    font_color = { static_cast<Uint8>(r), static_cast<Uint8>(g), static_cast<Uint8>(b), static_cast<Uint8>(a)};
+    ss >> r >> g >> b >> a;
+    bg_color = { static_cast<Uint8>(r), static_cast<Uint8>(g), static_cast<Uint8>(b), static_cast<Uint8>(a)};
+    ss >> r >> g >> b >> a;
+    bg_color_hover = { static_cast<Uint8>(r), static_cast<Uint8>(g), static_cast<Uint8>(b), static_cast<Uint8>(a)};
+
+    workspace.RenameLabel(original_key, key);
+    // this sucks but oh well, i'm hoping to finish this project and feel content with it 
+    // despite that this engine state is moot now that the game is working and the code is bad
+    RemoveFromUpdateDeleteMenus(original_key);
+    RemoveFromUpdateDeleteMenus(key);
+    if (menu_item_group == "MenuItems") {
+        menu_items.push_back(key);
+    }
+    else {
+        other_labels.push_back(key);
+    }
+
+    Label2& label = workspace.GetLabel(key);
+    label.SetFont(font_face, font_point);
+    label.SetFontColor(font_color);
+    label.SetBackgroundColor(bg_color);
+    label.SetBackgroundColorHover(bg_color_hover);
+    // todo set menu item group
+    label.SetText(text);
 }

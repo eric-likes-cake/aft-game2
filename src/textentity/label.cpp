@@ -72,6 +72,18 @@ SDL_Color Label2::GetBackgroundColorHover()
     return background_color_hover;
 }
 
+void Label2::SetBackgroundColor(SDL_Color color)
+{
+    background_color = color;
+    SetDirty(true);
+}
+
+void Label2::SetBackgroundColorHover(SDL_Color color)
+{
+    background_color_hover = color;
+    SetDirty(true);
+}
+
 std::string Label2::GetMenuItemGroup()
 {
     return menu_item_group;
