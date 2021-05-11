@@ -1,14 +1,14 @@
-#include <iostream>
+#include <string>
 
 #include "SDL.h"
 
 #include "record.h"
+#include "state/state.h"
 #include "state/state_changer.h"
 #include "state/game_over_screen_state.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"
-#include "textentity/input.h"
 
 static const char *initial_canvas = 
     "{\n"

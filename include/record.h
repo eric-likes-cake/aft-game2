@@ -1,6 +1,5 @@
 #include <string>
 #include <vector>
-#include <fstream>
 
 #ifndef RECORD_H_INCLUDED
 #define RECORD_H_INCLUDED

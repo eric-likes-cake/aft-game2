@@ -1,12 +1,6 @@
-#include <iostream>
-#include <string>
-#include <vector>
 #include <chrono>
 #include <thread>
-#include <algorithm>
 
-#include "SDL.h"
-#include "game.h"
 #include "state/state.h"
 #include "state/state_changer.h"
 

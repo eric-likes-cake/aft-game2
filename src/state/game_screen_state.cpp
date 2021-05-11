@@ -236,8 +236,6 @@ void GameScreenState::HandleInput() {
                 case SDLK_q:
                     quit = true;
                     break;
-                default:
-                    std::cout << "unhandled key: " << SDL_GetKeyName(event.key.keysym.sym) << std::endl;
             }
         }
     }

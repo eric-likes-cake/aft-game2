@@ -1,12 +1,9 @@
-#include <vector>
-#include <iostream>
-#include <algorithm>
-
 #include "SDL.h"
 
 #include "state/state.h"
 #include "state/state_changer.h"
 #include "state/difficulty_screen_state.h"
+#include "textentity/canvas.h"
 #include "game.h"
 
 static const char* initial_canvas =

@@ -7,8 +7,6 @@
 #ifndef ENGINE_STATE_DEFINED
 #define ENGINE_STATE_DEFINED
 
-// this state has been completely nerfed for now.
-// i need to start fresh, though it's a bit moot at this point.
 class EngineState final : public State {
     // this canvas is where the tool will place new labels and generate json from
     Canvas workspace;

@@ -1,8 +1,5 @@
 #include <string>
-#include <stack>
 #include <iostream>
-#include <stdio.h>
-#include <sstream>
 #include <algorithm>
 #include <stdexcept>
 
@@ -22,7 +19,6 @@ Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), input_key("")
 Canvas::~Canvas()
 {
     for (auto& it: unique_fonts) {
-        std::cout << it.first << std::endl;
         TTF_CloseFont(it.second);
     }
     for (auto& it: surfaces) {
@@ -71,9 +67,6 @@ void Canvas::AddLabel(Label2 label)
     SDL_Rect rect = label.GetRect();
     group_rect.w = std::max(rect.w, group_rect.w);
     group_rect.h = std::max(rect.h, group_rect.h);
-
-    std::cout << "DEBUG: rect = " << rect.x << ", " << rect.y << ", " << rect.w << ", " << rect.h << std::endl; 
-    std::cout << "DEBUG: group_rect = " << group_rect.x << ", " << group_rect.y << ", " << group_rect.w << ", " << group_rect.h << std::endl; 
 }
 
 bool Canvas::HasLabel(std::string key)

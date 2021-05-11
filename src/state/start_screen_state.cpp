@@ -1,8 +1,5 @@
 #include <vector>
-#include <iostream>
-#include <algorithm>
-#include <stdio.h>
-#include <sstream>
+#include <string>
 
 #include "SDL.h"
 

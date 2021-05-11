@@ -5,7 +5,6 @@
 #include <exception>
 
 #include "SDL.h"
-#include "SDL_ttf.h"
 
 #include "state/state_changer.h"
 #include "state/engine_state.h"

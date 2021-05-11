@@ -1,7 +1,5 @@
 #include "SDL.h"
-
 #include "state/state.h"
-#include "game.h"
 
 #ifndef GAME_SCREEN_STATE_DEFINED
 #define GAME_SCREEN_STATE_DEFINED

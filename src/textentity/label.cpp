@@ -1,6 +1,5 @@
 #include <string>
 #include "SDL.h"
-#include "SDL_ttf.h"
 
 #include "textentity/label.h"
 

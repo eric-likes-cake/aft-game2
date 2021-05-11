@@ -45,7 +45,6 @@ bool Record::Save() {
             break;
         }
         
-        std::cout << it->GetName() << " " << it->GetScore() << std::endl;
         file << it->GetName() << " " << it->GetScore() << std::endl;
     }
     
