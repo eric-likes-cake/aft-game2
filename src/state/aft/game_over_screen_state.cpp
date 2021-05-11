@@ -2,10 +2,10 @@
 
 #include "SDL.h"
 
-#include "record.h"
+#include "games/aft/record.h"
 #include "state/state.h"
 #include "state/state_changer.h"
-#include "state/game_over_screen_state.h"
+#include "state/aft/game_over_screen_state.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"

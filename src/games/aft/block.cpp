@@ -1,6 +1,6 @@
 #include <random>
 
-#include "block.h"
+#include "games/aft/block.h"
 
 std::array<Block, 7> Block::blocks = {
     Block(white, {GridCoordinate(3, 19), GridCoordinate(4, 19), GridCoordinate(5, 19), GridCoordinate(6, 19)}, GridCoordinate(4.5, 18.5)),

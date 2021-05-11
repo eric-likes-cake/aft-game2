@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <stdexcept>
 
-#include "block.h"
-#include "game.h"
+#include "games/aft/block.h"
+#include "games/aft/game.h"
 
 using namespace std::chrono_literals;
 

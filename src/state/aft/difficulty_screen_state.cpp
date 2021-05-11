@@ -1,10 +1,10 @@
 #include "SDL.h"
 
+#include "state/aft/difficulty_screen_state.h"
+#include "games/aft/game.h"
 #include "state/state.h"
 #include "state/state_changer.h"
-#include "state/difficulty_screen_state.h"
 #include "textentity/canvas.h"
-#include "game.h"
 
 static const char* initial_canvas =
     "{\n"

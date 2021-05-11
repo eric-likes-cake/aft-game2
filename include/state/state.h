@@ -7,7 +7,7 @@
 
 #include "SDL.h"
 #include "textentity/canvas.h"
-#include "game.h"
+#include "games/aft/game.h"
 
 #ifndef STATE_H_INCLUDED
 #define STATE_H_INCLUDED
@@ -16,6 +16,7 @@ class State {
 public:
     static const int kScreenWidth;
     static const int kScreenHeight;
+    //aft
     static Game game;
     static State *state;
     static bool quit;

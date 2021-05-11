@@ -5,7 +5,7 @@
 
 #include "state/state_changer.h"
 #include "state/start_screen_state.h"
-#include "record.h"
+#include "games/aft/record.h"
 
 #include "textentity/canvas.h"
 #include "textentity/label.h"

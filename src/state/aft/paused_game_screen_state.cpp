@@ -1,7 +1,7 @@
 #include "SDL.h"
 
 #include "state/state_changer.h"
-#include "state/paused_game_screen_state.h"
+#include "state/aft/paused_game_screen_state.h"
 
 static const char* initial_canvas =
 "{\n"

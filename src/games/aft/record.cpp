@@ -12,7 +12,7 @@
 #include <pwd.h>
 #endif
 
-#include "record.h"
+#include "games/aft/record.h"
 
 static std::string GetFilePath();
 static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode mode);

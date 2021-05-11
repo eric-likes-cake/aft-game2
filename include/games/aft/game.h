@@ -2,7 +2,7 @@
 #include <array>
 #include <chrono>
 
-#include "block.h"
+#include "games/aft/block.h"
 
 #ifndef GAME_H_INCLUDED
 #define GAME_H_INCLUDED

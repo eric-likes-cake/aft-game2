@@ -3,11 +3,11 @@
 #include <string>
 #include <stdexcept>
 
-#include "game.h"
-#include "block.h"
-#include "record.h"
+#include "state/aft/game_screen_state.h"
+#include "games/aft/game.h"
+#include "games/aft/block.h"
+#include "games/aft/record.h"
 #include "state/state_changer.h"
-#include "state/game_screen_state.h"
 
 static const char *initial_canvas = 
     "{\n"

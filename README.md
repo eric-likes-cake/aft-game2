@@ -1,6 +1,6 @@
-# Amazing falling tetromino game
+# Eric's game collection (egame-collection2)
 
-my 2nd attempt making this game. first one was in rust, but i gave up on it. this new one was planned better.
+Fun games and a label maker
 
 ## dependencies
 
@@ -16,9 +16,9 @@ my 2nd attempt making this game. first one was in rust, but i gave up on it. thi
 2. My build directory is out-of-source to keep the git repository and project files clean :) Run the following commands.
 
 ```
-mkdir -p ~/builds/aft-game2
-cd ~/builds/aft-game2
-~/src/aft-game2/build/autobuild-linux.sh
+mkdir -p ~/builds/egame-collection2
+cd ~/builds/egame-collection2
+~/src/egame-collection2/build/autobuild-linux.sh
 ```
 
 ### Windows

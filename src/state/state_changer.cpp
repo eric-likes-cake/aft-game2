@@ -2,11 +2,11 @@
 #include "state/state.h"
 #include "state/state_changer.h"
 #include "state/start_screen_state.h"
-#include "state/difficulty_screen_state.h"
+#include "state/aft/difficulty_screen_state.h"
+#include "state/aft/game_screen_state.h"
+#include "state/aft/paused_game_screen_state.h"
+#include "state/aft/game_over_screen_state.h"
 #include "state/engine_state.h"
-#include "state/game_screen_state.h"
-#include "state/paused_game_screen_state.h"
-#include "state/game_over_screen_state.h"
 
 bool StateChanger::ChangeState(std::string id)
 {
