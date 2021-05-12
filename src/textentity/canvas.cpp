@@ -9,6 +9,8 @@
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
+using namespace EGC2;
+
 static const int kMenuItemBackgroundBorder = 5;
 
 Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), input_key("")

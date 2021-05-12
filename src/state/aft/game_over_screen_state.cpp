@@ -10,6 +10,9 @@
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
+using namespace EGC2;
+using namespace EGC2::Aft;
+
 static const char *initial_canvas = 
     "{\n"
     "    \"labels\": [\n"

@@ -10,6 +10,9 @@
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
+using namespace EGC2;
+using namespace EGC2::Aft;
+
 static const char* initial_canvas = 
     "{\n"
     "    \"labels\": [\n"
@@ -163,7 +166,7 @@ void StartScreenState::DeleteThis()
 void StartScreenState::MenuClick()
 {
     if (canvas.IsWithinRectWide("start-button")) {
-        StateChanger::ChangeState("DifficultyScreen");
+        StateChanger::ChangeState("AftDifficultyScreen");
     }
     else if (canvas.IsWithinRectWide("quit-button")) {
         State::quit = true;

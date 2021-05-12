@@ -3,6 +3,9 @@
 #include "state/state_changer.h"
 #include "state/aft/paused_game_screen_state.h"
 
+using namespace EGC2;
+using namespace EGC2::Aft;
+
 static const char* initial_canvas =
 "{\n"
 "    \"labels\": [\n"
@@ -28,7 +31,7 @@ static const char* initial_canvas =
 "           \"menu-item-group\": \"top-menu\",\n"
 "           \"position\": [10, 43],\n"
 "           \"visible\": true,\n"
-"           \"text\": \"Quit to menu\"\n"
+"           \"text\": \"Main Menu\"\n"
 "       },\n"
 "       {\n"
 "           \"key\": \"quit-button\",\n"
@@ -83,7 +86,7 @@ void PausedGameScreenState::HandleInput() {
 void PausedGameScreenState::MenuClick()
 {
     if (canvas.IsWithinRectWide("continue-button")) {
-        StateChanger::ChangeState("GameScreen");
+        StateChanger::ChangeState("AftGameScreen");
     }
     else if (canvas.IsWithinRectWide("start-screen-button")) {
         StateChanger::ChangeState("StartScreen");

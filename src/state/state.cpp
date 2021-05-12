@@ -6,13 +6,15 @@
 #include "state/state.h"
 #include "state/state_changer.h"
 
-const int State::kScreenWidth  = 640;
-const int State::kScreenHeight = 480;
-State *State::state = nullptr;
-bool   State::quit  = false;
-Game   State::game  = Game();
-SDL_Window   *State::window   = nullptr;
-SDL_Renderer *State::renderer = nullptr;
+using namespace EGC2;
+
+const int       State::kScreenWidth     = 640;
+const int       State::kScreenHeight    = 480;
+State           *State::state           = nullptr;
+bool            State::quit             = false;
+Aft::Game       State::game             = Aft::Game();
+SDL_Window      *State::window          = nullptr;
+SDL_Renderer    *State::renderer        = nullptr;
 
 State::State() : canvas(renderer) {
     InitStatic();

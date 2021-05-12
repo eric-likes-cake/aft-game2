@@ -7,6 +7,7 @@
 #include "games/aft/game.h"
 
 using namespace std::chrono_literals;
+using namespace EGC2::Aft;
 
 Game::Game() {
     

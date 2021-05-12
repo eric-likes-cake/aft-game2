@@ -3,6 +3,8 @@
 
 #include "textentity/label.h"
 
+using namespace EGC2;
+
 Label2::Label2()
 {
     font_size = 0;

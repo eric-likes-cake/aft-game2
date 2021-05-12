@@ -9,6 +9,9 @@
 #include "games/aft/record.h"
 #include "state/state_changer.h"
 
+using namespace EGC2;
+using namespace EGC2::Aft;
+
 static const char *initial_canvas = 
     "{\n"
     "    \"labels\": [\n"
@@ -187,7 +190,7 @@ void GameScreenState::Draw()
     }
     
     if (game.IsGameOver()) {
-        StateChanger::ChangeState("GameOverScreen");
+        StateChanger::ChangeState("AftGameOverScreen");
         return;
     }
     
@@ -231,7 +234,7 @@ void GameScreenState::HandleInput() {
                     game.TranslateBlock(right);
                     break;
                 case SDLK_p:
-                    StateChanger::ChangeState("PauseScreen");
+                    StateChanger::ChangeState("AftPauseScreen");
                     break;
                 case SDLK_q:
                     quit = true;

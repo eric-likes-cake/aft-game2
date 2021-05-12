@@ -2,6 +2,8 @@
 
 #include "textentity/input.h"
 
+using namespace EGC2;
+
 Input::Input()
 {
     focused = false;

@@ -3,9 +3,11 @@
 
 #include <string>
 
-class StateChanger {
-public:
-    static bool ChangeState(std::string);
-};
+namespace EGC2 {
+    class StateChanger {
+    public:
+        static bool ChangeState(std::string);
+    };
+}
 
 #endif

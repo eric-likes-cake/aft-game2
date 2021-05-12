@@ -12,6 +12,8 @@
 #include "textentity/canvas.h"
 #include "textentity/label.h"
 
+using namespace EGC2;
+
 static const char *menu_bar_labels = 
     "{\n"
     "    \"labels\": [\n"

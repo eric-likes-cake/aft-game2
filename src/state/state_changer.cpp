@@ -8,6 +8,8 @@
 #include "state/aft/game_over_screen_state.h"
 #include "state/engine_state.h"
 
+using namespace EGC2;
+
 bool StateChanger::ChangeState(std::string id)
 {
     State *next_state = nullptr;
@@ -15,16 +17,16 @@ bool StateChanger::ChangeState(std::string id)
     if (id == "StartScreen") {
         next_state = new StartScreenState();
     }
-    else if (id == "DifficultyScreen") {
+    else if (id == "AftDifficultyScreen") {
         next_state = new DifficultyScreenState();
     }
-    else if (id == "GameScreen") {
+    else if (id == "AftGameScreen") {
         next_state = new GameScreenState();
     }
-    else if (id == "PauseScreen") {
+    else if (id == "AftPauseScreen") {
         next_state = new PausedGameScreenState();
     }
-    else if (id == "GameOverScreen") {
+    else if (id == "AftGameOverScreen") {
         next_state = new GameOverScreenState();
     }
     else if (id == "EngineScreen") {

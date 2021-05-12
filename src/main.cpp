@@ -4,6 +4,8 @@
 #include "state/state.h"
 #include "state/state_changer.h"
 
+using namespace EGC2;
+
 // need to include args for windows build with sdl2
 int main(int argc, char *argv[]) {
 

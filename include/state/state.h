@@ -12,27 +12,28 @@
 #ifndef STATE_H_INCLUDED
 #define STATE_H_INCLUDED
 
-class State {
-public:
-    static const int kScreenWidth;
-    static const int kScreenHeight;
-    //aft
-    static Game game;
-    static State *state;
-    static bool quit;
-    static SDL_Window *window;
-    static SDL_Renderer *renderer;
-protected:
-    Canvas canvas;
-public:
-    State();
-    virtual void Draw() = 0;
-    virtual void HandleInput() = 0;
-    virtual void DeleteThis() = 0;
-    void Clear();
-    bool IsQuitted();
-private:
-    void InitStatic();
-};
+namespace EGC2 {
+    class State {
+    public:
+        static const int kScreenWidth;
+        static const int kScreenHeight;
+        static Aft::Game game;
+        static State *state;
+        static bool quit;
+        static SDL_Window *window;
+        static SDL_Renderer *renderer;
+    protected:
+        Canvas canvas;
+    public:
+        State();
+        virtual void Draw() = 0;
+        virtual void HandleInput() = 0;
+        virtual void DeleteThis() = 0;
+        void Clear();
+        bool IsQuitted();
+    private:
+        void InitStatic();
+    };
+}
 
 #endif

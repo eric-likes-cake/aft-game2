@@ -10,56 +10,59 @@
 #define GRID_ROWS 20
 #define GRID_COLUMNS 10
 
-enum Level {
-    easy,
-    medium,
-    hard,
-    harder
-};
+namespace EGC2::Aft {
 
-enum TranslateDirection {
-    up,
-    down,
-    left,
-    right
-};
+    enum Level {
+        easy,
+        medium,
+        hard,
+        harder
+    };
 
-using GridType = std::array<std::array<BlockColor, GRID_ROWS>, GRID_COLUMNS>;
+    enum TranslateDirection {
+        up,
+        down,
+        left,
+        right
+    };
 
-using Clock = std::chrono::high_resolution_clock;
+    using GridType = std::array<std::array<BlockColor, GRID_ROWS>, GRID_COLUMNS>;
 
-class Game {
-public:
-    Level level;
-private:
-    Block current_block;
-    Block next_block;
-    int score;
-    GridType grid;
-    Clock::time_point tick_start;
-    bool game_over;
-    
-public:
-    Game();
-    void StartGame();
-    void Tick();
-    int GetScore();
-    bool TranslateBlock(enum TranslateDirection);
-    void RotateBlock();
-    void Pause();
-    void Resume();
-    Block GetNextBlock();
-    BlockColor GetColorAt(int x, int y);
-    bool IsGameOver();
-    std::string GetLevelName();
-    Level GetLevel();
-private:
-    bool PlotIsValid(Plot plot);
-    void PlaceBlock();
-    void ClearRow(int y);
-    void RecomputeGrid(std::vector<int>);
-    void IncreaseLevel();
-    Clock::duration GetCurrentSpeed();
-};
+    using Clock = std::chrono::high_resolution_clock;
+
+    class Game {
+    public:
+        Level level;
+    private:
+        Block current_block;
+        Block next_block;
+        int score;
+        GridType grid;
+        Clock::time_point tick_start;
+        bool game_over;
+        
+    public:
+        Game();
+        void StartGame();
+        void Tick();
+        int GetScore();
+        bool TranslateBlock(enum TranslateDirection);
+        void RotateBlock();
+        void Pause();
+        void Resume();
+        Block GetNextBlock();
+        BlockColor GetColorAt(int x, int y);
+        bool IsGameOver();
+        std::string GetLevelName();
+        Level GetLevel();
+    private:
+        bool PlotIsValid(Plot plot);
+        void PlaceBlock();
+        void ClearRow(int y);
+        void RecomputeGrid(std::vector<int>);
+        void IncreaseLevel();
+        Clock::duration GetCurrentSpeed();
+    };
+}
 
 #endif

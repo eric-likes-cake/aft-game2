@@ -14,6 +14,8 @@
 
 #include "games/aft/record.h"
 
+using namespace EGC2::Aft;
+
 static std::string GetFilePath();
 static std::fstream InitializeFile(std::string filepath, std::ios_base::openmode mode);
 

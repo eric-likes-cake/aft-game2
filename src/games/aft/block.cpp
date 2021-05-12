@@ -2,6 +2,8 @@
 
 #include "games/aft/block.h"
 
+using namespace EGC2::Aft;
+
 std::array<Block, 7> Block::blocks = {
     Block(white, {GridCoordinate(3, 19), GridCoordinate(4, 19), GridCoordinate(5, 19), GridCoordinate(6, 19)}, GridCoordinate(4.5, 18.5)),
     Block(white, {GridCoordinate(4, 19), GridCoordinate(4, 18), GridCoordinate(5, 18), GridCoordinate(6, 18)}, GridCoordinate(5, 18)),

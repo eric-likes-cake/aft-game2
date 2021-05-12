@@ -6,6 +6,9 @@
 #include "state/state_changer.h"
 #include "textentity/canvas.h"
 
+using namespace EGC2;
+using namespace EGC2::Aft;
+
 static const char* initial_canvas =
     "{\n"
     "    \"labels\": [\n"
@@ -114,6 +117,6 @@ void DifficultyScreenState::MenuClick()
         return;
     }
 
-    StateChanger::ChangeState("GameScreen");
+    StateChanger::ChangeState("AftGameScreen");
     game.StartGame();
 }
