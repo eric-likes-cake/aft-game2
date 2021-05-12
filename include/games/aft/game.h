@@ -43,6 +43,9 @@ namespace EGC2::Aft {
         
     public:
         Game();
+        // have to delete the copy constructor so that we can get a reference
+        // from the GameVariant in the State object
+        Game(const Game&) = delete;
         void StartGame();
         void Tick();
         int GetScore();

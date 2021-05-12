@@ -67,7 +67,7 @@ static const char *initial_canvas =
 GameOverScreenState::GameOverScreenState()
 {
     canvas.InitializeJson(initial_canvas);
-    std::string score = std::to_string(game.GetScore());
+    std::string score = std::to_string(std::get<Aft::Game>(game).GetScore());
     canvas.GetLabel("score-display-label").SetText(score);
     canvas.GetLabel("name-input").SetText("");
     canvas.SetInput("name-input");
@@ -108,7 +108,7 @@ void GameOverScreenState::HandleInput() {
         }
 
         std::string name = canvas.GetLabel("name-input").GetText();
-        Record your_score(name, game.GetScore());
+        Record your_score(name, std::get<Aft::Game>(game).GetScore());
 
         if (your_score.IsValid()) {
             your_score.Save();

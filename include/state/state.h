@@ -1,6 +1,7 @@
 #include <vector>
 #include <string>
 #include <memory>
+#include <variant>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -13,11 +14,13 @@
 #define STATE_H_INCLUDED
 
 namespace EGC2 {
+    using GameVariant = std::variant<Aft::Game>;
+
     class State {
     public:
         static const int kScreenWidth;
         static const int kScreenHeight;
-        static Aft::Game game;
+        static GameVariant game;
         static State *state;
         static bool quit;
         static SDL_Window *window;

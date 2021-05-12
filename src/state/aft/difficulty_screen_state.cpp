@@ -66,6 +66,9 @@ static const char* initial_canvas =
 DifficultyScreenState::DifficultyScreenState()
 {
     canvas.InitializeJson(initial_canvas);
+    // have to emplace the game object because we had to
+    // delete the copy constructor
+    State::game.emplace<Aft::Game>();
 }
 
 void DifficultyScreenState::Draw() {
@@ -99,6 +102,8 @@ void DifficultyScreenState::DeleteThis()
 
 void DifficultyScreenState::MenuClick()
 {
+    Aft::Game& game = std::get<Aft::Game>(State::game);
+
     if (canvas.IsWithinRectWide("easy-button")) {
         game.level = easy;
     }

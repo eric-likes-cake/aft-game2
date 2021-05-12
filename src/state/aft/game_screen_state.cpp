@@ -116,6 +116,7 @@ GameScreenState::GameScreenState()
 {
     canvas.InitializeJson(initial_canvas);
 
+    Aft::Game& game = std::get<Aft::Game>(State::game);
     current_score = game.GetScore();
     current_level = game.GetLevel();
     canvas.GetLabel("score-display-label").SetText(std::to_string(current_score));
@@ -138,8 +139,9 @@ GameScreenState::GameScreenState()
 void GameScreenState::Draw()
 {
     State::Clear();
-    
     canvas.Draw();
+
+    Aft::Game& game = std::get<Aft::Game>(State::game);
 
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderFillRect(renderer, &game_board_rect);
@@ -211,6 +213,8 @@ void GameScreenState::Draw()
 
 void GameScreenState::HandleInput() {
     
+    Aft::Game& game = std::get<Aft::Game>(State::game);
+
     SDL_Event event;
     while (SDL_PollEvent(&event)) {
         //canvas.HandleEvent(event);

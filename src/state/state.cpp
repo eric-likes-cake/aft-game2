@@ -1,4 +1,5 @@
 #include <iostream>
+#include <variant>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -12,7 +13,7 @@ const int       State::kScreenWidth     = 640;
 const int       State::kScreenHeight    = 480;
 State           *State::state           = nullptr;
 bool            State::quit             = false;
-Aft::Game       State::game             = Aft::Game();
+GameVariant     State::game;
 SDL_Window      *State::window          = nullptr;
 SDL_Renderer    *State::renderer        = nullptr;
 
