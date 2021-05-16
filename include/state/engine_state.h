@@ -12,8 +12,6 @@ namespace EGC2 {
         // this canvas is where the tool will place new labels and generate json from
         Canvas workspace;
         int next_label_id;
-        std::vector<std::string> menu_items;
-        std::vector<std::string> other_labels;
         std::string dragged_wplabel;
         std::vector<SDL_Rect> menu_bg;
         std::stringstream ss;
@@ -26,11 +24,17 @@ namespace EGC2 {
         void CreateLabel();
         void CreateMenuItem();
         void RepositionMenuItems();
-        void RemoveFromUpdateDeleteMenus(std::string key);
+        // Adds all your workspace's labels to the edit or delete menu
         void AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix);
         void CloseMenus();
         void Drag(SDL_Event);
         void ApplyChanges();
+        /* Shows an "Open file" dialog on all platforms and then loads
+         * the selected JSON file into the workspace canvas. */
+        void LoadWorkspaceFromFile();
+        /* Shows a "save file" dialog on all platforms and then saves
+         * the current workspace canvas as JSON. */
+        void SaveWorkspaceToFile();
     };
 }
 

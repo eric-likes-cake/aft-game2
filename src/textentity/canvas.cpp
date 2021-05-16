@@ -2,6 +2,7 @@
 #include <iostream>
 #include <algorithm>
 #include <stdexcept>
+#include <sstream>
 
 #include "json/json.h"
 #include "SDL.h"
@@ -83,6 +84,15 @@ Label2& Canvas::GetLabel(std::string key)
     }
     int id = label_id[key];
     return labels[id];
+}
+
+void Canvas::ForEach(std::function<bool(const Label2 &)> callback)
+{
+    for (const auto& label: labels) {
+        if (!callback(label)) {
+            break;
+        }
+    }
 }
 
 std::string Canvas::GetLabelClicked(int x, int y)
@@ -201,6 +211,9 @@ void Canvas::Draw()
         }
 
         // draw the background
+        if (SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND) != 0) {
+            std::cerr << "Error setting blend mode in Canvas::Draw(): " << SDL_GetError() << std::endl;
+        }
         if (SDL_SetRenderDrawColor(renderer, bgcolor.r, bgcolor.g, bgcolor.b, bgcolor.a) != 0) {
             std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
             return;
@@ -224,53 +237,49 @@ void Canvas::Draw()
     }
 }
 
-static const char *label_entry_json_format = 
-    "       {\n"
-    "           \"key\": \"%s\",\n"
-    "           \"font-face\": \"%s\",\n"
-    "           \"font-point\": %d,\n"
-    "           \"font-color\": [%d, %d, %d, %d],\n"
-    "           \"background-color\": [%d, %d, %d, %d],\n"
-    "           \"background-color-hover\": [%d, %d, %d, %d],\n"
-    "           \"menu-item-group\": \"%s\",\n"
-    "           \"position\": [%d, %d],\n"
-    "           \"visible\": %s,\n"
-    "           \"text\": \"%s\"\n"
-    "       },\n";
-
-void Canvas::EmitJson()
+std::string Canvas::GetJson()
 {
-    // output labels
-    std::cout << "{" << std::endl;
-    std::cout << "    \"labels\": [" << std::endl;
-    for (auto& it: label_id) {
-        int i = it.second;
+    // output stream to pass to the stream writer
+    std::ostringstream output;
+    // builder for json stream writer
+    Json::StreamWriterBuilder wb;
+    wb["indentation"] = "";
+    // the root json value
+    Json::Value json;
+    // label entries
+    Json::Value entries;
+
+    for (int i = 0; i < labels.size(); i++) {
         Label2& label = labels[i];
-        printf(
-            label_entry_json_format,
-            label.GetKey().c_str(),
-            label.GetFontName().c_str(),
-            label.GetFontSize(),
-            label.GetFontColor().r,
-            label.GetFontColor().g,
-            label.GetFontColor().b,
-            label.GetFontColor().a,
-            label.GetBackgroundColor().r,
-            label.GetBackgroundColor().g,
-            label.GetBackgroundColor().b,
-            label.GetBackgroundColor().a,
-            label.GetBackgroundColorHover().r,
-            label.GetBackgroundColorHover().g,
-            label.GetBackgroundColorHover().b,
-            label.GetBackgroundColorHover().a,
-            label.GetMenuItemGroup().c_str(), 
-            label.GetRect().x, label.GetRect().y,
-            "true",
-            label.GetText().c_str()
-        );
+        entries[i]["key"] = label.GetKey();
+        entries[i]["font-face"] = label.GetFontName();
+        entries[i]["font-point"] = label.GetFontSize();
+        entries[i]["font-color"][0] = label.GetFontColor().r;
+        entries[i]["font-color"][1] = label.GetFontColor().g;
+        entries[i]["font-color"][2] = label.GetFontColor().b;
+        entries[i]["font-color"][3] = label.GetFontColor().a;
+        entries[i]["background-color"][0] = label.GetBackgroundColor().r;
+        entries[i]["background-color"][1] = label.GetBackgroundColor().g;
+        entries[i]["background-color"][2] = label.GetBackgroundColor().b;
+        entries[i]["background-color"][3] = label.GetBackgroundColor().a;
+        entries[i]["background-color-hover"][0] = label.GetBackgroundColorHover().r;
+        entries[i]["background-color-hover"][1] = label.GetBackgroundColorHover().g;
+        entries[i]["background-color-hover"][2] = label.GetBackgroundColorHover().b;
+        entries[i]["background-color-hover"][3] = label.GetBackgroundColorHover().a;
+        entries[i]["menu-item-group"] = label.GetMenuItemGroup();
+        entries[i]["position"][0] = label.GetRect().x;
+        entries[i]["position"][1] = label.GetRect().y;
+        entries[i]["visible"] = true;
+        entries[i]["text"] = label.GetText();
     }
-    std::cout << "    ]," << std::endl;
-    std::cout << "}" << std::endl;
+    
+    json["labels"] = entries;
+
+    // create a writer, and use it to write to the output string stream
+    // then return the final result.
+    std::unique_ptr<Json::StreamWriter> writer(wb.newStreamWriter());
+    writer->write(json, &output);
+    return output.str();
 }
 
 void Canvas::InitializeJson(std::string json)

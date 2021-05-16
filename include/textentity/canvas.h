@@ -1,6 +1,7 @@
 #include <vector>
 #include <map>
 #include <string>
+#include <functional>
 
 #include "SDL.h"
 #include "SDL_ttf.h"
@@ -39,12 +40,15 @@ namespace EGC2 {
         void AddLabel(Label2 label);
         bool HasLabel(std::string);
         Label2& GetLabel(std::string key);
+        /* Call the given function for each label in the canvas.
+         * Return true to continue, false to break */
+        void ForEach(std::function<bool(const Label2 &)>);
         std::string GetLabelClicked(int x, int y);
         std::string GetLabelClicked();
         void DeleteLabel(std::string key);
         void RenameLabel(std::string key, std::string newkey);
         void Draw();
-        void EmitJson();
+        std::string GetJson();
         void InitializeJson(std::string);
         void SetInput(std::string label_key);
         void StopInput();

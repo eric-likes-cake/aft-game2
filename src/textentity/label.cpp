@@ -43,7 +43,7 @@ Label2::Label2(
     SetDirty(true);
 }
 
-std::string Label2::GetKey()
+const std::string& Label2::GetKey() const
 {
     return label_key;
 }

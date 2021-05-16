@@ -31,7 +31,7 @@ namespace EGC2 {
             SDL_Rect rect,
             std::string text
         );
-        std::string GetKey();
+        const std::string& GetKey() const;
         std::string GetFontName();
         int GetFontSize();
         SDL_Color GetFontColor();

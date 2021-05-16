@@ -2,9 +2,12 @@
 #include <string>
 #include <algorithm>
 #include <sstream>
+#include <fstream>
 #include <exception>
+#include <iterator>
 
 #include "SDL.h"
+#include "pfd/pfd.h"
 
 #include "state/state_changer.h"
 #include "state/engine_state.h"
@@ -22,7 +25,7 @@ static const char *menu_bar_labels =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"position\": [10, 1],\n"
     "           \"visible\": true,\n"
@@ -33,7 +36,7 @@ static const char *menu_bar_labels =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"position\": [42, 1],\n"
     "           \"visible\": true,\n"
@@ -44,7 +47,7 @@ static const char *menu_bar_labels =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"position\": [196, 1],\n"
     "           \"visible\": true,\n"
@@ -55,7 +58,7 @@ static const char *menu_bar_labels =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [255, 150, 150, 255],\n"
     "           \"position\": [250, 1],\n"
     "           \"visible\": true,\n"
@@ -66,7 +69,7 @@ static const char *menu_bar_labels =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"position\": [604, 1],\n"
     "           \"visible\": true,\n"
@@ -83,7 +86,7 @@ static const char* create_label_menu =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"menu-item-group\": \"CreateLabelMenu\",\n"
     "           \"position\": [42, 20],\n"
@@ -96,7 +99,7 @@ static const char* create_label_menu =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"menu-item-group\": \"CreateLabelMenu\",\n"
     "           \"position\": [42, 40],\n"
     "           \"visible\": true,\n"
@@ -107,7 +110,7 @@ static const char* create_label_menu =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
     "           \"menu-item-group\": \"CreateLabelMenu\",\n"
     "           \"position\": [42, 60],\n"
@@ -126,23 +129,35 @@ static const char* file_submenu =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"menu-item-group\": \"FileSubmenu\",\n"
     "           \"position\": [10, 20],\n"
     "           \"visible\": true,\n"
     "           \"text\": \"Clear Workspace\"\n"
     "       },\n"
     "       {\n"
-    "           \"key\": \"EmitJsonButton\",\n"
+    "           \"key\": \"LoadWorkspaceButton\",\n"
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"menu-item-group\": \"FileSubmenu\",\n"
     "           \"position\": [10, 40],\n"
     "           \"visible\": true,\n"
-    "           \"text\": \"Emit JSON\"\n"
+    "           \"text\": \"Load Workspace...\"\n"
+    "       },\n"
+    "       {\n"
+    "           \"key\": \"ExportWorkspaceButton\",\n"
+    "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
+    "           \"font-point\": 12,\n"
+    "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color-hover\": [150, 150, 150, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
+    "           \"menu-item-group\": \"FileSubmenu\",\n"
+    "           \"position\": [10, 60],\n"
+    "           \"visible\": true,\n"
+    "           \"text\": \"Export Workspace...\"\n"
     "       },\n"
     "       {\n"
     "           \"key\": \"CloseSubmenuButton\",\n"
@@ -150,9 +165,9 @@ static const char* file_submenu =
     "           \"font-point\": 12,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
     "           \"background-color-hover\": [150, 150, 150, 255],\n"
-    "           \"background-color\": [226, 226, 226, 255],\n"
+    "           \"background-color\": [226, 226, 226, 0],\n"
     "           \"menu-item-group\": \"FileSubmenu\",\n"
-    "           \"position\": [10, 60],\n"
+    "           \"position\": [10, 80],\n"
     "           \"visible\": true,\n"
     "           \"text\": \"Close Menu\"\n"
     "       }\n"
@@ -187,6 +202,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 235],\n"
     "           \"visible\": true,\n"
@@ -216,6 +232,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 260],\n"
     "           \"visible\": true,\n"
@@ -236,6 +253,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 285],\n"
     "           \"visible\": true,\n"
@@ -256,6 +274,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 310],\n"
     "           \"visible\": true,\n"
@@ -276,6 +295,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 335],\n"
     "           \"visible\": true,\n"
@@ -306,6 +326,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 385],\n"
     "           \"visible\": true,\n"
@@ -326,6 +347,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 410],\n"
     "           \"visible\": true,\n"
@@ -346,6 +368,7 @@ static const char* edit_label_form =
     "           \"font-face\": \"NotoSans-Regular.ttf\",\n"
     "           \"font-point\": 14,\n"
     "           \"font-color\": [0, 0, 0, 255],\n"
+    "           \"background-color\": [255, 255, 255, 255],\n"
     "           \"menu-item-group\": \"LabelEditFormFields\",\n"
     "           \"position\": [450, 435],\n"
     "           \"visible\": true,\n"
@@ -376,12 +399,12 @@ void EngineState::Draw()
 {
     State::Clear();
     
-    SDL_SetRenderDrawColor(renderer, 226, 226, 226, 0);
+    workspace.Draw();
+    SDL_SetRenderDrawColor(renderer, 226, 226, 226, 200);
     for (auto it: menu_bg) {
         SDL_RenderFillRect(renderer, &it);
     }
     canvas.Draw();
-    workspace.Draw();
     
     SDL_RenderPresent(renderer);
 }
@@ -438,7 +461,7 @@ void EngineState::MenuClick()
     if (canvas.IsWithinRect(canvas.GetLabel("FileMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(file_submenu);
-        menu_bg.push_back({5, 5, 110, 80});
+        menu_bg.push_back({5, 5, 120, 90});
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("CreateLabelMenuButton").GetRect())) {
         CloseMenus();
@@ -456,12 +479,24 @@ void EngineState::MenuClick()
     else if (canvas.IsWithinRectWide("ClearWorkspaceButton")) {
         CloseMenus();
         workspace.Clear();
-        menu_items.clear();
-        other_labels.clear();
     }
-    else if (canvas.IsWithinRectWide("EmitJsonButton")) {
+    else if (canvas.IsWithinRectWide("LoadWorkspaceButton")) {
         CloseMenus();
-        workspace.EmitJson();
+        try {
+            LoadWorkspaceFromFile();
+        }
+        catch (const std::exception& ex) {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", ex.what(), State::window);
+        }
+    }
+    else if (canvas.IsWithinRectWide("ExportWorkspaceButton")) {
+        CloseMenus();
+        try {
+            SaveWorkspaceToFile();
+        }
+        catch (const std::exception& ex) {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", ex.what(), State::window);
+        }
     }
     else if (canvas.IsWithinRectWide("CloseSubmenuButton")) {
         CloseMenus();
@@ -496,7 +531,6 @@ void EngineState::MenuClick()
     if (clicked_key.find("DEL:") == 0) {
         CloseMenus();
         workspace.DeleteLabel(clicked_key.substr(4));
-        RemoveFromUpdateDeleteMenus(clicked_key.substr(4));
     }
     else if (clicked_key.find("EDIT:") == 0) {
         CloseMenus();
@@ -546,7 +580,6 @@ void EngineState::CreateLabel()
     Label2 new_label(key, "NotoSans-Regular.ttf", 20, black, transparent, transparent, "", true, position, "New Label");
     try {
         workspace.AddLabel(new_label);
-        other_labels.push_back(key);
     }
     catch (const std::invalid_argument& ex) {
         SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Error Creating Label", ex.what(), State::window);
@@ -563,7 +596,6 @@ void EngineState::CreateMenuItem()
     Label2 new_label(key, "NotoSans-Bold.ttf", 24, white, bg, bg2, "MenuItems", true, position, "New Menu Item");
     try {
         workspace.AddLabel(new_label);
-        menu_items.push_back(key);
         RepositionMenuItems();
     }
     catch (const std::invalid_argument& ex) {
@@ -573,52 +605,36 @@ void EngineState::CreateMenuItem()
 
 void EngineState::RepositionMenuItems()
 {
-    int y = 5;
-    for (int i = 0; i < menu_items.size(); i++) {
-        Label2& label = workspace.GetLabel(menu_items[i]);
-        label.GetRect().y = y;
-        y += 38;
-    }
+    // int y = 5;
+    // for (int i = 0; i < menu_items.size(); i++) {
+    //     Label2& label = workspace.GetLabel(menu_items[i]);
+    //     label.GetRect().y = y;
+    //     y += 38;
+    // }
     workspace.RecalculateGroupWidth("MenuItems");
-}
-
-void EngineState::RemoveFromUpdateDeleteMenus(std::string key)
-{
-    auto Matches = [key](std::string current){ return current == key; };
-    auto result1 = std::find_if(menu_items.begin(), menu_items.end(), Matches);
-    auto result2 = std::find_if(other_labels.begin(), other_labels.end(), Matches);
-    if (result1 != menu_items.end()) {
-        menu_items.erase(result1);
-    }
-    else if (result2 != other_labels.end()) {
-        other_labels.erase(result2);
-    }
-    RepositionMenuItems();
 }
 
 void EngineState::AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix)
 {
-    SDL_Rect rect = canvas.GetLabel(menukey).GetRect();
+    int count = 0;
+    int *count_ptr = &count;
+    SDL_Rect rect = canvas.GetLabel(menukey).GetRect(); count++;
+    SDL_Rect *rect_ptr = &rect;
     SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
     SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
-    SDL_Color bg = {226, 226, 226, SDL_ALPHA_OPAQUE};
+    SDL_Color bg = {226, 226, 226, 0};
     SDL_Color bg2 = {150, 150, 150, SDL_ALPHA_OPAQUE};
-    for (int i = 0; i < other_labels.size(); i++) {
-        rect.y += 20;
-        std::string key = cmd_prefix + ":" + other_labels[i];
-        Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, other_labels[i]);
-        canvas.AddLabel(current);
-    }
-    for (int i = 0; i < menu_items.size(); i++) {
-        rect.y += 20;
-        std::string key = cmd_prefix + ":" + menu_items[i];
-        Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, menu_items[i]);
-        canvas.AddLabel(current);
-    }
+    Canvas *canvas_ptr = &canvas;
+    workspace.ForEach([canvas_ptr, menukey, cmd_prefix, count_ptr, rect_ptr, black, white, bg, bg2](const auto& label) {
+        rect_ptr->y += 20;
+        std::string key = cmd_prefix + ":" + label.GetKey();
+        Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, *rect_ptr, label.GetKey());
+        canvas_ptr->AddLabel(current); *count_ptr = *count_ptr + 1;
+        return true;
+    });
     rect.y += 20;
     Label2 closebutton("CloseSubmenuButton", "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, "Close Menu");
-    canvas.AddLabel(closebutton);
-    int count = other_labels.size() + menu_items.size() + 2;
+    canvas.AddLabel(closebutton); count++;
     SDL_Rect submenu_bg = {rect.x - 5, 0, 150, count * 20};
     menu_bg.push_back(submenu_bg);
 }
@@ -629,6 +645,7 @@ void EngineState::CloseMenus()
     menu_bg.push_back({0, 0, kScreenWidth, 20});
     canvas.Clear();
     canvas.InitializeJson(menu_bar_labels);
+    Draw();
 }
 
 void EngineState::Drag(SDL_Event event)
@@ -671,16 +688,6 @@ void EngineState::ApplyChanges()
     bg_color_hover = { static_cast<Uint8>(r), static_cast<Uint8>(g), static_cast<Uint8>(b), static_cast<Uint8>(a)};
 
     workspace.RenameLabel(original_key, key);
-    // this sucks but oh well, i'm hoping to finish this project and feel content with it 
-    // despite that this engine state is moot now that the game is working and the code is bad
-    RemoveFromUpdateDeleteMenus(original_key);
-    RemoveFromUpdateDeleteMenus(key);
-    if (menu_item_group == "MenuItems") {
-        menu_items.push_back(key);
-    }
-    else {
-        other_labels.push_back(key);
-    }
 
     Label2& label = workspace.GetLabel(key);
     label.SetFont(font_face, font_point);
@@ -689,4 +696,51 @@ void EngineState::ApplyChanges()
     label.SetBackgroundColorHover(bg_color_hover);
     // todo set menu item group
     label.SetText(text);
+}
+
+void EngineState::LoadWorkspaceFromFile()
+{
+    std::vector<std::string> filters = {"JSON Files", "*.json *.txt", "All Files", "*"};
+    auto flags = pfd::opt::multiselect | pfd::opt::force_path;
+    auto dialog = pfd::open_file("Load workspace from JSON", ".", filters, flags);
+    auto selected_file_paths = dialog.result();
+
+    for (const auto& path: selected_file_paths) {
+
+        std::ifstream file(path, std::ios::in);
+        
+        if (file.good()) {
+            std::istreambuf_iterator<char> begin(file);
+            std::istreambuf_iterator<char> end;
+            std::string data(begin, end);
+            std::cout << data << std::endl;
+            workspace.InitializeJson(data);
+        }
+        else {
+            std::cerr << "Could not open file for reading: " << path << std::endl;
+        }
+
+        file.close();
+    }
+
+}
+
+void EngineState::SaveWorkspaceToFile()
+{
+    std::vector<std::string> filters = {"JSON Files", "*.json *.txt", "All Files", "*"};
+    auto dialog = pfd::save_file("Export workspace to JSON", ".", filters);
+    auto data = workspace.GetJson();
+    auto dest_path = dialog.result();
+
+    std::ofstream file(dest_path, std::ios::trunc | std::ios::out);
+
+    if (!file.good()) {
+        std::string error = "The file could not be saved: " + dest_path;
+        SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", error.c_str(), State::window);
+        file.close();
+        return;
+    }
+
+    file << data;
+    file.close();
 }
