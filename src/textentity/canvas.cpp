@@ -12,9 +12,7 @@
 
 using namespace EGC2;
 
-static const int kMenuItemBackgroundBorder = 5;
-
-Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), input_key("")
+Canvas::Canvas(SDL_Renderer *renderer) : renderer(renderer), group_count(0), input_key("")
 {
     TTF_Init();
 }
@@ -38,38 +36,42 @@ void Canvas::AddLabel(Label2 label)
         throw std::invalid_argument("label exists in canvas");
     }
 
-    // add new label and initialize resources
-    int next_id = labels.size();
-    label_id[label.GetKey()] = next_id;
+    // if the label belongs to a group, we will need the group key.
+    std::string group_key = label.GetMenuItemGroup();
+    // the blank group is not a real group. instead, the label is in it's own group.
+    /* the group exists if it is contained in our group_id map and there is an entry
+     * for the group in the canvas's group_areas (and other resources if we add more) */
+    bool group_exists = group_key.length() > 0 && this->group_id.count(group_key) > 0;
+
+    /* add new label and initialize resources. */
+
+    int label_id = labels.size();
+    this->label_id[label.GetKey()] = label_id;
 
     labels.push_back(label);
+    deleted.push_back(false);
     surfaces.push_back(nullptr);
     textures.push_back(nullptr);
-    CreateSurfaceTextureAndFont(next_id);
-    // after we create the surface and stuff, rect is overwritten.
-    // get the label with new information
-    label = labels[next_id];
 
-    // if there is a group defined, then add that too
-    if (label.GetMenuItemGroup().length() == 0) {
-        return;
-    }    
+    // CreateSurfaceTextureAndFont changes the label's
+    // height and width. So get a copy of that result.
+    CreateSurfaceTextureAndFont(label_id);
+    label = labels[label_id];
 
-    // menu group (str)  ->  index into group areas  ->  the label's group area
-    // initialize if this is the first label of this group
-    if (group_id.count(label.GetMenuItemGroup()) == 0) {
-        group_id[label.GetMenuItemGroup()] = group_id.size();
-        SDL_Rect init = {0, 0, 0, 0};
-        group_area.push_back(init);
+    int group_id = (group_exists ? this->group_id[group_key] : group_count++);
+    this->group_id[group_key] = group_id;
+    label_groups.push_back(group_id);
+
+    SDL_Rect rect = label.GetRect();
+    // initialize group resources if needed (currently only group areas)
+    if (!group_exists) {
+        group_areas.push_back(rect);
     }
 
-    // if this is the widest and tallest rect in the group,
-    // use it as the group rect
-    int id = group_id[label.GetMenuItemGroup()];
-    SDL_Rect& group_rect = group_area[id];
-    SDL_Rect rect = label.GetRect();
-    group_rect.w = std::max(rect.w, group_rect.w);
-    group_rect.h = std::max(rect.h, group_rect.h);
+    /* Done initializing resources, now figure out the group area */
+
+    SDL_Rect& group_rect = group_areas[group_id];
+    AddRectToBoundingBox(group_rect, rect);
 }
 
 bool Canvas::HasLabel(std::string key)
@@ -100,7 +102,9 @@ std::string Canvas::GetLabelClicked(int x, int y)
     for (auto& it : label_id) {
         int i = it.second;
         Label2& label = labels[i];
-
+        if (deleted[i]) {
+            continue;
+        }
         if (!label.IsVisible()) {
             continue;
         }
@@ -114,11 +118,8 @@ std::string Canvas::GetLabelClicked(int x, int y)
         // the empty space portion of a menu_item are still registered
         // (but only if label is in a group)
         SDL_Rect rect = label.GetRect();
-        if (label.GetMenuItemGroup().length() > 0) {
-            SDL_Rect group_rect = group_area[group_id[label.GetMenuItemGroup()]];
-            rect.w = group_rect.w;
-            rect.h = group_rect.h;
-        }
+        SDL_Rect group_rect = group_areas[label_groups[i]];
+        rect.w = group_rect.w;
         if (!IsWithinRect(rect)) {
             continue;
         }
@@ -142,6 +143,7 @@ void Canvas::DeleteLabel(std::string key)
     SDL_FreeSurface(surfaces[id]);
     SDL_DestroyTexture(textures[id]);
     labels[id] = Label2();
+    deleted[id] = true;
     surfaces[id] = nullptr;
     textures[id] = nullptr;
     label_id.erase(key);
@@ -149,6 +151,10 @@ void Canvas::DeleteLabel(std::string key)
 
 void Canvas::RenameLabel(std::string key, std::string newkey)
 {
+    if (!HasLabel(key)) {
+        throw std::invalid_argument("Failure renaming label: no such label");
+    }
+    
     int id = label_id[key];
     Label2 label = labels[id];
 
@@ -182,6 +188,10 @@ void Canvas::Draw()
         int i = it.second;
         Label2& label = labels[i];
 
+        if (deleted[i]) {
+            continue;
+        }
+
         if (!label.IsVisible()) {
             continue;
         }
@@ -195,18 +205,14 @@ void Canvas::Draw()
         }
 
         // determine background area based on label rect and group rect/area
-        SDL_Rect rect = label.GetRect();
-        if (label.GetMenuItemGroup().length() > 0) {
-            int gid = group_id[label.GetMenuItemGroup()];
-            rect.h = group_area[gid].h;
-            rect.w = group_area[gid].w;
-        }
-        rect.x = label.GetRect().x - kMenuItemBackgroundBorder;
-        rect.w += kMenuItemBackgroundBorder * 2;
+        SDL_Rect bg_rect = label.GetRect();
+        bg_rect.w = group_areas[label_groups[i]].w;
+        bg_rect.x = bg_rect.x - kMenuItemBackgroundBorder;
+        bg_rect.w += kMenuItemBackgroundBorder * 2;
 
         // determine bgcolor (hover/ not hover)
         SDL_Color bgcolor = label.GetBackgroundColor();
-        if (IsWithinRect(rect)) {
+        if (IsWithinRect(bg_rect)) {
             bgcolor = label.GetBackgroundColorHover();
         }
 
@@ -214,26 +220,27 @@ void Canvas::Draw()
         if (SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND) != 0) {
             std::cerr << "Error setting blend mode in Canvas::Draw(): " << SDL_GetError() << std::endl;
         }
-        if (SDL_SetRenderDrawColor(renderer, bgcolor.r, bgcolor.g, bgcolor.b, bgcolor.a) != 0) {
-            std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
-            return;
+        else if (SDL_SetRenderDrawColor(renderer, bgcolor.r, bgcolor.g, bgcolor.b, bgcolor.a) != 0) {
+            std::cerr << "Error setting draw color (1) in Canvas::Draw(): " << SDL_GetError() << std::endl;
         }
-        SDL_RenderFillRect(renderer, &rect);
+        else if (SDL_RenderFillRect(renderer, &bg_rect) != 0) {
+            std::cerr << "Error rendering bg_rect in Canvas::Draw(): " << SDL_GetError() << std::endl;
+        }
         
         // draw a box if this is the input element
-        if (input_key != label.GetKey()) {
-            // do nothing if this is not the input key
-        }
-        else if (SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE) != 0) {
-            std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
-            return;
-        }
-        else {
-            SDL_RenderDrawRect(renderer, &rect);
+        else if (input_key == label.GetKey()) {
+            if (SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE) != 0) {
+                std::cerr << "Error setting draw color (2) in Canvas::Draw(): " << SDL_GetError() << std::endl;
+            }
+            else if (SDL_RenderDrawRect(renderer, &bg_rect) != 0) {
+                std::cerr << "Error drawing rect in Canvas::Draw(): " << SDL_GetError() << std::endl;
+            }
         }
 
         // draw the label texture (text)
-        SDL_RenderCopy(renderer, textures[i], NULL, &(label.GetRect()));
+        if (SDL_RenderCopy(renderer, textures[i], NULL, &label.GetRect()) != 0) {
+            std::cerr << "Error setting draw color in Canvas::Draw(): " << SDL_GetError() << std::endl;
+        }
     }
 }
 
@@ -251,6 +258,7 @@ std::string Canvas::GetJson()
 
     for (int i = 0; i < labels.size(); i++) {
         Label2& label = labels[i];
+        if (deleted[i]) continue;
         entries[i]["key"] = label.GetKey();
         entries[i]["font-face"] = label.GetFontName();
         entries[i]["font-point"] = label.GetFontSize();
@@ -380,13 +388,14 @@ bool Canvas::IsWithinRectWide(std::string key)
     if (!HasLabel(key)) {
         return false;
     }
-    Label2 label = labels[label_id[key]];
-    SDL_Rect rect = label.GetRect();
-    if (label.GetMenuItemGroup().length() > 0) {
-        SDL_Rect group_rect = group_area[group_id[key]];
-        rect.h = group_rect.h;
-        rect.w = group_rect.w;
+    int label_id = this->label_id[key];
+    if (deleted[label_id]) {
+        return false;
     }
+    int group_id = this->label_groups[label_id];
+    Label2 label = labels[label_id];
+    SDL_Rect rect = label.GetRect();
+    rect.w = group_areas[group_id].w;
     return label.IsVisible() && IsWithinRect(rect);
 }
 
@@ -395,6 +404,7 @@ void Canvas::Clear()
     label_id.clear();
     group_id.clear();
     labels.clear();
+    deleted.clear();
     for (auto& it: surfaces) {
         SDL_FreeSurface(it);
     }
@@ -403,28 +413,82 @@ void Canvas::Clear()
         SDL_DestroyTexture(it);
     }
     textures.clear();
-    group_area.clear();
+    label_groups.clear();
+    group_areas.clear();
+    group_count = 0;
     StopInput();
 }
 
-void Canvas::RecalculateGroupWidth(std::string group_key)
+
+
+void Canvas::RecalculateGroupArea(std::string group_key)
 {
     if (group_id.count(group_key) == 0) {
         return;
     }
-    int id = group_id[group_key];
-    SDL_Rect& group_rect = group_area[id];
-    group_rect.h = 0;
-    group_rect.w = 0;
-    for (auto& it: labels) {
-        if (it.GetMenuItemGroup() != group_key) {
+
+    int group_id = this->group_id[group_key];
+    SDL_Rect& group_rect = group_areas[group_id];
+
+    // first lets get a reinitialized group_rect from the first label in the group.
+    for (int i = 0; i < labels.size(); i++) {
+        if (group_id != this->label_groups[i]) {
             continue;
         }
-        group_rect.w = std::max(it.GetRect().w, group_rect.w);
-        group_rect.h = std::max(it.GetRect().h, group_rect.h);
+
+        Label2& label = labels[i];
+        if (deleted[i]) {
+            continue;
+        }
+        if (!label.IsVisible()) {
+            continue;
+        }
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
+        }
+        if (!LabelGood(i)) {
+            continue;
+        }
+
+        group_rect = labels[i].GetRect();
+        break;
+    }
+    
+    // next we will compare the value we just got with all other rects,
+    // and resize the group_rect/group_area if needed.
+    for (int i = 0; i < labels.size(); i++) {
+        if (group_id != this->label_groups[i]) {
+            continue;
+        }
+        
+        Label2& label = labels[i];
+
+        if (deleted[i]) {
+            continue;
+        }
+        if (!label.IsVisible()) {
+            continue;
+        }
+        if (label.IsDirty()) {
+            CreateSurfaceTextureAndFont(i);
+        }
+        if (!LabelGood(i)) {
+            continue;
+        }
+        
+        SDL_Rect rect = label.GetRect();
+
+        /* Using the same rules as in AddLabel, determine the bounding box of the group. 
+         * This will be the area of the whole group. */
+        AddRectToBoundingBox(group_rect, rect);
     }
 }
 
+SDL_Rect Canvas::GetGroupRect(std::string group_key)
+{
+    int group_id = this->group_id[group_key];
+    return group_areas[group_id];
+}
 
 TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
 {
@@ -449,6 +513,10 @@ void Canvas::CreateSurfaceTextureAndFont(int i)
     label.SetDirty(false);
 
     if (!label.IsVisible()) {
+        return;
+    }
+
+    if (deleted[i]) {
         return;
     }
 
@@ -481,6 +549,10 @@ bool Canvas::LabelGood(int i)
 {
     Label2& label = labels[i];
 
+    if (deleted[i]) {
+        return false;
+    }
+
     if (label.IsDirty()) {
         return false;
     }
@@ -502,4 +574,15 @@ bool Canvas::LabelGood(int i)
     }
     
     return true;
+}
+
+
+void Canvas::AddRectToBoundingBox(SDL_Rect& bounding_box, SDL_Rect rect) {
+    // bounding_box x and y will be the x and y of label with smallest x (upper left corner)
+    bounding_box.x = std::min(rect.x, bounding_box.x);
+    bounding_box.y = std::min(rect.y, bounding_box.y);
+    // bounding_box width will be the greater among all labels.rect.w
+    bounding_box.w = std::max(rect.w, bounding_box.w);
+    // bounding_box height will be the greater of bounding_box.h or labels.rect.y + labels.rect.h
+    bounding_box.h = std::max(rect.y + rect.h, bounding_box.h);
 }

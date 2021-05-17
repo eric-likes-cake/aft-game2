@@ -446,7 +446,7 @@ void EngineState::HandleInput()
                 workspace.StopInput();
             }
         case SDL_KEYDOWN:
-            workspace.RecalculateGroupWidth("MenuItems");
+            workspace.RecalculateGroupArea("MenuItems");
         }
     }
 }
@@ -461,12 +461,12 @@ void EngineState::MenuClick()
     if (canvas.IsWithinRect(canvas.GetLabel("FileMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(file_submenu);
-        menu_bg.push_back({5, 5, 120, 90});
+        menu_bg.push_back(canvas.GetGroupRect("FileSubmenu"));
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("CreateLabelMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(create_label_menu);
-        menu_bg.push_back({37, 0, 130, 85});
+        menu_bg.push_back(canvas.GetGroupRect("CreateLabelMenu"));
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("DeleteLabelMenuButton").GetRect())) {
         CloseMenus();
@@ -611,31 +611,32 @@ void EngineState::RepositionMenuItems()
     //     label.GetRect().y = y;
     //     y += 38;
     // }
-    workspace.RecalculateGroupWidth("MenuItems");
+    workspace.RecalculateGroupArea("MenuItems");
 }
 
 void EngineState::AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix)
 {
-    int count = 0;
-    int *count_ptr = &count;
-    SDL_Rect rect = canvas.GetLabel(menukey).GetRect(); count++;
+    SDL_Rect rect = canvas.GetLabel(menukey).GetRect();
     SDL_Rect *rect_ptr = &rect;
     SDL_Color black = {0, 0, 0, SDL_ALPHA_OPAQUE};
     SDL_Color white = {255, 255, 255, SDL_ALPHA_OPAQUE};
     SDL_Color bg = {226, 226, 226, 0};
     SDL_Color bg2 = {150, 150, 150, SDL_ALPHA_OPAQUE};
     Canvas *canvas_ptr = &canvas;
-    workspace.ForEach([canvas_ptr, menukey, cmd_prefix, count_ptr, rect_ptr, black, white, bg, bg2](const auto& label) {
+    workspace.ForEach([canvas_ptr, menukey, cmd_prefix, rect_ptr, black, white, bg, bg2](const auto& label) {
         rect_ptr->y += 20;
         std::string key = cmd_prefix + ":" + label.GetKey();
         Label2 current(key, "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, *rect_ptr, label.GetKey());
-        canvas_ptr->AddLabel(current); *count_ptr = *count_ptr + 1;
+        canvas_ptr->AddLabel(current);
         return true;
     });
     rect.y += 20;
     Label2 closebutton("CloseSubmenuButton", "NotoSans-Regular.ttf", 12, black, bg, bg2, menukey, true, rect, "Close Menu");
-    canvas.AddLabel(closebutton); count++;
-    SDL_Rect submenu_bg = {rect.x - 5, 0, 150, count * 20};
+    canvas.AddLabel(closebutton);
+    canvas.RecalculateGroupArea(closebutton.GetMenuItemGroup());
+    SDL_Rect submenu_bg = canvas.GetGroupRect(closebutton.GetMenuItemGroup());
+    submenu_bg.x -= Canvas::kMenuItemBackgroundBorder;
+    submenu_bg.w += Canvas::kMenuItemBackgroundBorder * 2;
     menu_bg.push_back(submenu_bg);
 }
 
@@ -696,6 +697,8 @@ void EngineState::ApplyChanges()
     label.SetBackgroundColorHover(bg_color_hover);
     // todo set menu item group
     label.SetText(text);
+
+    workspace.RecalculateGroupArea("MenuItems");
 }
 
 void EngineState::LoadWorkspaceFromFile()

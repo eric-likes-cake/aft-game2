@@ -14,26 +14,43 @@
 
 namespace EGC2 {
     class Canvas {
-        
         SDL_Renderer *renderer;
         // from label key to index of data in parallel structures below
         std::map<std::string, int> label_id;
+        // from menu item group key to group_id
         std::map<std::string, int> group_id;
         // unique instance of each font, key is defined in GetFont()
         std::map<std::string, TTF_Font *> unique_fonts;
-        // these three fields are parallel structures
+        // labels (label_id value is element index)
         std::vector<Label2> labels;
+        // if a label is deleted it will be marked here
+        std::vector<bool> deleted;
+        // SDL surfaces (label_id value is element index)
         std::vector<SDL_Surface *> surfaces;
+        // SDL textures (label_id value is element index)
         std::vector<SDL_Texture *> textures;
-        // unique group area (height and width only)
-        std::vector<SDL_Rect> group_area;
+        /* Each label has a group. This data structure is like a disjoint set. Having
+         * label_groups allows us to know if labels are in the same group, by comparing
+         * their group_id int quickly instead of comparing their group_id key.
+         * (label_id value is element index.)
+         * (group_id value is the value stored at that index.) */
+        std::vector<int> label_groups;
+        /* unique group area is like a bounding box around all labels in
+         * the group. the element index is the groups/group_id above. for
+         * now, all labels are left aligned (group_area.x) with the same
+         * width (group_area.w). the first label is positioned at
+         * group_area.y. All label heights are based on their font-point. */
+        std::vector<SDL_Rect> group_areas;
+        /* the number of groups (including labels in their own group) */
+        int group_count;
         // mouse state
         int mouse_x;
         int mouse_y;
         // this is the key matching an existing label
         std::string input_key;
         Input input;
-        
+    public:
+        static const int kMenuItemBackgroundBorder = 5;
     public:
         Canvas(SDL_Renderer *);
         ~Canvas();
@@ -56,13 +73,15 @@ namespace EGC2 {
         bool IsWithinRect(const SDL_Rect& rect);
         bool IsWithinRectWide(std::string);
         void Clear();
-        void RecalculateGroupWidth(std::string);
+        void RecalculateGroupArea(std::string);
+        SDL_Rect GetGroupRect(std::string group_key);
     private:
         TTF_Font *GetFont(std::string font_name, int font_size);
         // int is index to data structures
         void CreateSurfaceTextureAndFont(int);
         // int is index to data structures
         bool LabelGood(int);
+        static void AddRectToBoundingBox(SDL_Rect& bounding_box, SDL_Rect rect);
     };
 }
 
