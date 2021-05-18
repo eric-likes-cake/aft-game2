@@ -433,7 +433,12 @@ void EngineState::HandleInput()
                 dragged_wplabel = workspace.GetLabelClicked();
             }
             else if (event.button.state == SDL_RELEASED) {
-                MenuClick();
+                try {
+                    MenuClick();
+                }
+                catch (const std::exception& ex) {
+                    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", ex.what(), State::window);
+                }
                 dragged_wplabel = "";
             }
             break;
@@ -461,12 +466,12 @@ void EngineState::MenuClick()
     if (canvas.IsWithinRect(canvas.GetLabel("FileMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(file_submenu);
-        menu_bg.push_back(canvas.GetGroupRect("FileSubmenu"));
+        menu_bg.push_back(MenuPadding(canvas.GetGroupRect("FileSubmenu")));
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("CreateLabelMenuButton").GetRect())) {
         CloseMenus();
         canvas.InitializeJson(create_label_menu);
-        menu_bg.push_back(canvas.GetGroupRect("CreateLabelMenu"));
+        menu_bg.push_back(MenuPadding(canvas.GetGroupRect("CreateLabelMenu")));
     }
     else if (canvas.IsWithinRect(canvas.GetLabel("DeleteLabelMenuButton").GetRect())) {
         CloseMenus();
@@ -635,9 +640,7 @@ void EngineState::AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::str
     canvas.AddLabel(closebutton);
     canvas.RecalculateGroupArea(closebutton.GetMenuItemGroup());
     SDL_Rect submenu_bg = canvas.GetGroupRect(closebutton.GetMenuItemGroup());
-    submenu_bg.x -= Canvas::kMenuItemBackgroundBorder;
-    submenu_bg.w += Canvas::kMenuItemBackgroundBorder * 2;
-    menu_bg.push_back(submenu_bg);
+    menu_bg.push_back(MenuPadding(submenu_bg));
 }
 
 void EngineState::CloseMenus()
@@ -746,4 +749,12 @@ void EngineState::SaveWorkspaceToFile()
 
     file << data;
     file.close();
+}
+
+SDL_Rect EngineState::MenuPadding(SDL_Rect rect)
+{
+    rect.x -= Canvas::kMenuItemBackgroundBorder;
+    rect.w += Canvas::kMenuItemBackgroundBorder * 2;
+    rect.h -= 20;
+    return rect;
 }

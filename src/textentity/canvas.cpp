@@ -90,8 +90,11 @@ Label2& Canvas::GetLabel(std::string key)
 
 void Canvas::ForEach(std::function<bool(const Label2 &)> callback)
 {
-    for (const auto& label: labels) {
-        if (!callback(label)) {
+    for (int i = 0; i < labels.size(); i++) {
+        if (deleted[i]) {
+            continue;
+        }
+        if (!callback(labels[i])) {
             break;
         }
     }
@@ -99,18 +102,9 @@ void Canvas::ForEach(std::function<bool(const Label2 &)> callback)
 
 std::string Canvas::GetLabelClicked(int x, int y)
 {
-    for (auto& it : label_id) {
+    for (const auto& it: label_id) {
         int i = it.second;
         Label2& label = labels[i];
-        if (deleted[i]) {
-            continue;
-        }
-        if (!label.IsVisible()) {
-            continue;
-        }
-        if (label.IsDirty()) {
-            CreateSurfaceTextureAndFont(i);
-        }
         if (!LabelGood(i)) {
             continue;
         }
@@ -184,21 +178,9 @@ void Canvas::RenameLabel(std::string key, std::string newkey)
 
 void Canvas::Draw()
 {
-    for (auto& it: label_id) {
+    for (const auto& it: label_id) {
         int i = it.second;
         Label2& label = labels[i];
-
-        if (deleted[i]) {
-            continue;
-        }
-
-        if (!label.IsVisible()) {
-            continue;
-        }
-
-        if (label.IsDirty()) {
-            CreateSurfaceTextureAndFont(i);
-        }
 
         if (!LabelGood(i)) {
             continue;
@@ -338,6 +320,10 @@ void Canvas::InitializeJson(std::string json)
             {value["position"][0].asInt(), value["position"][1].asInt(), 0, 0},
             value["text"].asString()
         );
+        // skip if the key is blank somehow
+        if (label.GetKey().size() == 0) {
+            continue;
+        }
         AddLabel(label);
     }
 }
@@ -389,7 +375,7 @@ bool Canvas::IsWithinRectWide(std::string key)
         return false;
     }
     int label_id = this->label_id[key];
-    if (deleted[label_id]) {
+    if (!LabelGood(label_id)) {
         return false;
     }
     int group_id = this->label_groups[label_id];
@@ -436,16 +422,6 @@ void Canvas::RecalculateGroupArea(std::string group_key)
             continue;
         }
 
-        Label2& label = labels[i];
-        if (deleted[i]) {
-            continue;
-        }
-        if (!label.IsVisible()) {
-            continue;
-        }
-        if (label.IsDirty()) {
-            CreateSurfaceTextureAndFont(i);
-        }
         if (!LabelGood(i)) {
             continue;
         }
@@ -460,27 +436,14 @@ void Canvas::RecalculateGroupArea(std::string group_key)
         if (group_id != this->label_groups[i]) {
             continue;
         }
-        
-        Label2& label = labels[i];
 
-        if (deleted[i]) {
-            continue;
-        }
-        if (!label.IsVisible()) {
-            continue;
-        }
-        if (label.IsDirty()) {
-            CreateSurfaceTextureAndFont(i);
-        }
         if (!LabelGood(i)) {
             continue;
         }
-        
-        SDL_Rect rect = label.GetRect();
 
         /* Using the same rules as in AddLabel, determine the bounding box of the group. 
          * This will be the area of the whole group. */
-        AddRectToBoundingBox(group_rect, rect);
+        AddRectToBoundingBox(group_rect, labels[i].GetRect());
     }
 }
 
@@ -553,13 +516,17 @@ bool Canvas::LabelGood(int i)
         return false;
     }
 
-    if (label.IsDirty()) {
+    if (!label.IsVisible()) {
         return false;
     }
 
-    SDL_Surface* surface = surfaces[i];
-    SDL_Texture* texture = textures[i];
-    TTF_Font* font = GetFont(label.GetFontName(), label.GetFontSize());
+    if (label.IsDirty()) {
+        CreateSurfaceTextureAndFont(i);
+    }
+
+    SDL_Surface *surface = surfaces[i];
+    SDL_Texture *texture = textures[i];
+    TTF_Font *font = GetFont(label.GetFontName(), label.GetFontSize());
 
     if (surface == nullptr) {
         return false;

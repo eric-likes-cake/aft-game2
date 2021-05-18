@@ -35,6 +35,8 @@ namespace EGC2 {
         /* Shows a "save file" dialog on all platforms and then saves
          * the current workspace canvas as JSON. */
         void SaveWorkspaceToFile();
+        // makes submenu backgrounds look a little nicer..
+        SDL_Rect MenuPadding(SDL_Rect rect);
     };
 }
 
