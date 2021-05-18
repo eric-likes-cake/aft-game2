@@ -88,10 +88,10 @@ Label2& Canvas::GetLabel(std::string key)
     return labels[id];
 }
 
-void Canvas::ForEach(std::function<bool(const Label2 &)> callback)
+void Canvas::ForEach(std::function<bool(Label2 &)> callback)
 {
     for (int i = 0; i < labels.size(); i++) {
-        if (deleted[i]) {
+        if (!LabelGood(i)) {
             continue;
         }
         if (!callback(labels[i])) {
@@ -405,9 +405,7 @@ void Canvas::Clear()
     StopInput();
 }
 
-
-
-void Canvas::RecalculateGroupArea(std::string group_key)
+void Canvas::RecalculateGroupPositionAndDimensions(std::string group_key)
 {
     if (group_id.count(group_key) == 0) {
         return;
@@ -429,7 +427,31 @@ void Canvas::RecalculateGroupArea(std::string group_key)
         group_rect = labels[i].GetRect();
         break;
     }
-    
+
+    SDL_Rect current = group_rect;
+
+    // next, reposition all labels in the group
+    for (int i = 0; i < labels.size(); i++) {
+        if (group_id != this->label_groups[i]) {
+            continue;
+        }
+
+        if (!LabelGood(i)) {
+            continue;
+        }
+
+        labels[i].SetRect(current);
+        // we need to get the height and width of the label
+        // to update current for the next label
+        CreateSurfaceTextureAndFont(i);
+
+        if (!LabelGood(i)) {
+            continue;
+        }
+
+        current.y = current.y + labels[i].GetRect().h + kMenuItemBackgroundBorder;
+    }
+
     // next we will compare the value we just got with all other rects,
     // and resize the group_rect/group_area if needed.
     for (int i = 0; i < labels.size(); i++) {

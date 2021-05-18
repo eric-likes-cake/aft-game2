@@ -58,7 +58,7 @@ void State::InitStatic() {
         }
     }
     
-    window = SDL_CreateWindow("Amazing Falling Tetromino Game", 100, 100, kScreenWidth, kScreenHeight, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+    window = SDL_CreateWindow("egame-collection2", 100, 100, kScreenWidth, kScreenHeight, SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
     
     if (window == nullptr) {
         std::cerr << "Error creating window in State::InitStatic: " << SDL_GetError() << std::endl;

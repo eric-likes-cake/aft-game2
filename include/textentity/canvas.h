@@ -59,7 +59,7 @@ namespace EGC2 {
         Label2& GetLabel(std::string key);
         /* Call the given function for each label in the canvas.
          * Return true to continue, false to break */
-        void ForEach(std::function<bool(const Label2 &)>);
+        void ForEach(std::function<bool(Label2 &)>);
         std::string GetLabelClicked(int x, int y);
         std::string GetLabelClicked();
         void DeleteLabel(std::string key);
@@ -73,7 +73,7 @@ namespace EGC2 {
         bool IsWithinRect(const SDL_Rect& rect);
         bool IsWithinRectWide(std::string);
         void Clear();
-        void RecalculateGroupArea(std::string);
+        void RecalculateGroupPositionAndDimensions(std::string);
         SDL_Rect GetGroupRect(std::string group_key);
     private:
         TTF_Font *GetFont(std::string font_name, int font_size);

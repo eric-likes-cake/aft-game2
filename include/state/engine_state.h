@@ -23,7 +23,6 @@ namespace EGC2 {
         void MenuClick();
         void CreateLabel();
         void CreateMenuItem();
-        void RepositionMenuItems();
         // Adds all your workspace's labels to the edit or delete menu
         void AddWorkspaceLabelsToEditSubmenus(std::string menukey, std::string cmd_prefix);
         void CloseMenus();
