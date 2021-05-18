@@ -2,6 +2,9 @@
 
 Fun games and a label maker
 
+![Screen Shot 2021-05-18 at 09 16 47 AM](https://user-images.githubusercontent.com/8813974/118658890-d0cfa000-b7ba-11eb-9c08-122bfc8acfeb.png)
+![Screen Shot 2021-05-18 at 09 27 15 AM](https://user-images.githubusercontent.com/8813974/118659415-4b002480-b7bb-11eb-8ee5-b72e05909d92.png)
+
 ## dependencies
 
 - SDL2 library
