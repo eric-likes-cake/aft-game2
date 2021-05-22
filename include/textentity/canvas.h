@@ -25,8 +25,6 @@ namespace EGC2 {
         std::vector<Label2> labels;
         // if a label is deleted it will be marked here
         std::vector<bool> deleted;
-        // SDL surfaces (label_id value is element index)
-        std::vector<SDL_Surface *> surfaces;
         // SDL textures (label_id value is element index)
         std::vector<SDL_Texture *> textures;
         /* Each label has a group. This data structure is like a disjoint set. Having
@@ -78,7 +76,7 @@ namespace EGC2 {
     private:
         TTF_Font *GetFont(std::string font_name, int font_size);
         // int is index to data structures
-        void CreateSurfaceTextureAndFont(int);
+        void CreateTextureAndFont(int);
         // int is index to data structures
         bool LabelGood(int);
         static void AddRectToBoundingBox(SDL_Rect& bounding_box, SDL_Rect rect);

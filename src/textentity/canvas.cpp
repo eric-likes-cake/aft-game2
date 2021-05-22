@@ -22,9 +22,6 @@ Canvas::~Canvas()
     for (auto& it: unique_fonts) {
         TTF_CloseFont(it.second);
     }
-    for (auto& it: surfaces) {
-        SDL_FreeSurface(it);
-    }
     for (auto& it: textures) {
         SDL_DestroyTexture(it);
     }
@@ -50,12 +47,11 @@ void Canvas::AddLabel(Label2 label)
 
     labels.push_back(label);
     deleted.push_back(false);
-    surfaces.push_back(nullptr);
     textures.push_back(nullptr);
 
-    // CreateSurfaceTextureAndFont changes the label's
+    // CreateTextureAndFont changes the label's
     // height and width. So get a copy of that result.
-    CreateSurfaceTextureAndFont(label_id);
+    CreateTextureAndFont(label_id);
     label = labels[label_id];
 
     int group_id = (group_exists ? this->group_id[group_key] : group_count++);
@@ -134,11 +130,9 @@ void Canvas::DeleteLabel(std::string key)
         return;
     }
     int id = label_id[key];
-    SDL_FreeSurface(surfaces[id]);
     SDL_DestroyTexture(textures[id]);
     labels[id] = Label2();
     deleted[id] = true;
-    surfaces[id] = nullptr;
     textures[id] = nullptr;
     label_id.erase(key);
 }
@@ -391,10 +385,6 @@ void Canvas::Clear()
     group_id.clear();
     labels.clear();
     deleted.clear();
-    for (auto& it: surfaces) {
-        SDL_FreeSurface(it);
-    }
-    surfaces.clear();
     for (auto& it: textures) {
         SDL_DestroyTexture(it);
     }
@@ -443,7 +433,7 @@ void Canvas::RecalculateGroupPositionAndDimensions(std::string group_key)
         labels[i].SetRect(current);
         // we need to get the height and width of the label
         // to update current for the next label
-        CreateSurfaceTextureAndFont(i);
+        CreateTextureAndFont(i);
 
         if (!LabelGood(i)) {
             continue;
@@ -486,13 +476,13 @@ TTF_Font *Canvas::GetFont(std::string font_name, int font_size)
     unique_fonts[key] = TTF_OpenFont(font_name.c_str(), font_size);
     
     if (unique_fonts[key] == nullptr) {
-        std::cerr << "error loading font " << font_name << " " << font_size << std::endl;
+        std::cerr << "error loading font: " << SDL_GetError() << std::endl;
     }
 
     return unique_fonts[key];
 }
 
-void Canvas::CreateSurfaceTextureAndFont(int i)
+void Canvas::CreateTextureAndFont(int i)
 {
     Label2& label = labels[i];
     label.SetDirty(false);
@@ -505,29 +495,43 @@ void Canvas::CreateSurfaceTextureAndFont(int i)
         return;
     }
 
-    SDL_Surface* surface = surfaces[i];
-    SDL_Texture* texture = textures[i];
+    // destroy any existing resources (null is ignored)
+    SDL_DestroyTexture(textures[i]);
+    SDL_Texture *texture = textures[i] = nullptr;
 
-    if (surface != nullptr) {
-        SDL_FreeSurface(surface);
+    // get the font (GetFont prints errors)
+    TTF_Font *font = GetFont(label.GetFontName(), label.GetFontSize());
+    
+    if (font == nullptr) {
+        return;
     }
     
-    if (texture != nullptr) {
-        SDL_DestroyTexture(texture);
-    }
-
+    // determine the size of our rect based on the text
     SDL_Rect& rect = label.GetRect();
-    TTF_Font* font = GetFont(label.GetFontName(), label.GetFontSize());
-    
-    if (font != nullptr) {
-        TTF_SizeText(font, label.GetText().c_str(), &(rect.w), &(rect.h));
-        surface = TTF_RenderText_Blended(font, label.GetText().c_str(), label.GetFontColor());
-        texture = SDL_CreateTextureFromSurface(renderer, surface);
-        SDL_SetTextureAlphaMod(texture, label.GetFontColor().a);
+    TTF_SizeText(font, label.GetText().c_str(), &(rect.w), &(rect.h));
+
+    // create surface needed for texture
+    SDL_Surface *surface = TTF_RenderText_Blended(font, label.GetText().c_str(), label.GetFontColor());
+
+    if (surface == nullptr) {
+        std::cerr << "error creating surface: " << SDL_GetError() << std::endl;
+        return;
     }
 
-    surfaces[i] = surface;
-    textures[i] = texture;
+    // create texture
+    texture = textures[i] = SDL_CreateTextureFromSurface(renderer, surface);
+    // we don't need the surface anymore
+    SDL_FreeSurface(surface);
+
+    if (texture == nullptr) {
+        std::cerr << "error creating texture: " << SDL_GetError() << std::endl;
+        return;
+    }
+
+    // set the alpha of our texture
+    if (SDL_SetTextureAlphaMod(texture, label.GetFontColor().a) != 0) {
+        std::cerr << "error calling SDL_SetTextureAlphaMod: " << SDL_GetError() << std::endl;
+    }
 }
 
 bool Canvas::LabelGood(int i)
@@ -543,17 +547,12 @@ bool Canvas::LabelGood(int i)
     }
 
     if (label.IsDirty()) {
-        CreateSurfaceTextureAndFont(i);
+        CreateTextureAndFont(i);
     }
 
-    SDL_Surface *surface = surfaces[i];
     SDL_Texture *texture = textures[i];
     TTF_Font *font = GetFont(label.GetFontName(), label.GetFontSize());
 
-    if (surface == nullptr) {
-        return false;
-    }
-    
     if (texture == nullptr) {
         return false;
     }
