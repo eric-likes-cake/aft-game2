@@ -433,13 +433,14 @@ void EngineState::HandleInput()
                 dragged_wplabel = workspace.GetLabelClicked();
             }
             else if (event.button.state == SDL_RELEASED) {
+                dragged_wplabel = "";
                 try {
                     MenuClick();
+                    return;
                 }
                 catch (const std::exception& ex) {
                     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "An error occurred", ex.what(), State::window);
                 }
-                dragged_wplabel = "";
             }
             break;
         case SDL_KEYUP:
