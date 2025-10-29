@@ -3,7 +3,7 @@
 :: Set variables
 
 SET PROJECT_DIRECTORY="%~dp0\.."
-SET GENERATOR=Visual Studio 16 2019
+SET GENERATOR=Visual Studio 17 2022
 :: User's desired build directory, not the project/build directory (with this script in it).
 SET BUILD_DIR="%cd%"
 SET CMAKE_BUILD_TYPE=Release

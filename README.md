@@ -1,6 +1,6 @@
-# Eric's game collection (egame-collection2)
+# Amazing falling tetromino game
 
-Fun games and a label maker
+For proof of programmability, I made a clone of the game about falling tetromino blocks. You can see pictures of it running below:
 
 ![Screen Shot 2021-05-18 at 09 16 47 AM](https://user-images.githubusercontent.com/8813974/118658890-d0cfa000-b7ba-11eb-9c08-122bfc8acfeb.png)
 ![Screen Shot 2021-05-18 at 09 27 15 AM](https://user-images.githubusercontent.com/8813974/118659415-4b002480-b7bb-11eb-8ee5-b72e05909d92.png)
@@ -19,9 +19,9 @@ Fun games and a label maker
 2. My build directory is out-of-source to keep the git repository and project files clean :) Run the following commands.
 
 ```
-mkdir -p ~/builds/egame-collection2
-cd ~/builds/egame-collection2
-~/src/egame-collection2/build/autobuild-linux.sh
+mkdir -p ~/builds/aft-game2
+cd ~/builds/aft-game2
+~/src/aft-game2/build/autobuild-linux.sh
 ```
 
 ### Windows
